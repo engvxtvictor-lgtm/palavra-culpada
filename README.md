@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 0 (ambiente e repositório) — em fechamento. Ainda sem código executável.
+**Status:** etapa 0 (ambiente e repositório) concluída. Ainda sem código executável — a etapa 1 é o esqueleto Javalin + Thymeleaf.
 
 ## O jogo
 

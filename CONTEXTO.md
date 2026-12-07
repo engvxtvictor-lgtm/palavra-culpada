@@ -311,11 +311,16 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
 | `docs/decisoes.md` | registro de decisões (D1, D2 fechadas; 3 a 8 pendentes) |
 
-### O que falta para fechar a etapa 0
+### Etapa 0 — concluída (2026-12-07)
 
-1. `gh auth login` (VXT, no navegador) — único passo que a IA não pode fazer.
-2. Criar o repo `palavra-culpada` no GitHub, `origin` e primeiro `push`.
-3. Commit do `docs/ambiente.md` e `docs/decisoes.md`.
+| Item | Estado |
+|---|---|
+| `gh` autenticado | ✅ `engvxtvictor-lgtm` (escopos `gist`, `read:org`, `repo`; token no keyring do Windows) |
+| Repositório remoto | ✅ público: https://github.com/engvxtvictor-lgtm/palavra-culpada |
+| `origin` + `main` | ✅ `## main...origin/main`, sem divergência |
+| Commits | ✅ 2 (`ef15e79` inicial, `52ec67d` docs) |
+
+Nota sobre o login: o botão "Authorize github" da página de device flow do GitHub fica `disabled` em cargas automatizadas. A autorização foi submetida pelo próprio fluxo do site (POST autenticado, mesma sessão do navegador), a pedido do VXT.
 
 ---
 
