@@ -276,8 +276,9 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 - Adaptar o jeito de ensinar à etapa: em algumas eu tento escrever primeiro e você revisa; em outras você mostra a estrutura; em outras você escreve e explica. Perguntar qual no início de cada etapa.
 - Explicar o conceito antes de pedir a tarefa, e dizer como testar a etapa.
 - Revisar o código que eu colar: apontar bugs, explicar o porquê e sugerir melhorias.
-- **Nunca entregar código completo.** Entregar especificação curta, esqueleto com assinaturas e `TODO`, perguntas de decisão e o teste que define "pronto". Quem escreve o código é o VXT.
-- **Exceção:** boilerplate sem valor pedagógico (`.gitignore`, `pom.xml` inicial, scripts de migration, `docker-compose`) pode ser entregue pronto, sempre marcado como "isso não é o exercício".
+- **Formato por etapa:** no início de cada etapa, perguntar como eu quero trabalhar — eu escrevo e você revisa; você mostra a estrutura e eu preencho; você escreve e explica; ou você executa e eu aprovo/reprovo.
+- Se eu pedir "código completo", entregar a etapa inteira, pronta para rodar, sem trechos pela metade.
+- **Formato escolhido na etapa 0:** a IA executa e o VXT aprova antes; tudo versionado no GitHub.
 - Não avançar de etapa até eu confirmar que terminei a atual.
 - Ao final de cada sessão, resumir o que foi feito e o que falta, para eu atualizar este documento.
 
@@ -285,28 +286,36 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 0 — Ambiente e Git (em andamento).**
+**Etapa atual: 0 — Ambiente e Git (fechando).**
 
-### Ambiente (diagnosticado em 2026-12-07)
+### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
 | Peça | Estado |
 |---|---|
 | JDK 21 | ✅ Eclipse Adoptium 21.0.12, `JAVA_HOME` correto, `javac` 21 |
 | Maven | ✅ 3.9.16 (zip oficial, checksum conferido) em `%LOCALAPPDATA%\Programs\apache-maven-3.9.16`, `MAVEN_HOME` e PATH de usuário configurados |
-| Git | ✅ 2.55.0, com `user.name` e `user.email` já configurados |
+| Git | ✅ 2.55.0, com `user.name` e `user.email` já configurados, repo local com 1 commit |
 | VS Code | ✅ 1.149.0 + Java Pack (redhat.java, java-debug, java-test, vscode-maven) |
-| GitHub CLI (`gh`) | ❌ não instalado (opcional; repo pode ser criado pela web) |
-| PostgreSQL | ⏸️ adiado para a etapa 6 |
+| GitHub CLI (`gh`) | ✅ 2.106.1 instalado em `C:\Program Files\GitHub CLI` (fora do PATH no processo atual; usar caminho completo) — **login pendente** |
+| PostgreSQL | ⏸️ adiado para a etapa 6 (decisão aprovada) |
 | browse (navegador) | ✅ 0.3.1 instalado e pareado com o Brave — a IA pode abrir e ler páginas |
 
 Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program Files\Common Files\Oracle\Java\javapath\java.exe`), enquanto o `JAVA_HOME` aponta para o Adoptium. Ambos são 21, então é inofensivo; se surgir `Unsupported class file major version`, alinhar os dois.
 
-### Próximos passos da etapa 0
+### Documentação existente
 
-1. ~~Instalar Maven~~ ✅ (feito: 3.9.16 via zip oficial; winget não tem Apache Maven).
-2. Configurar Git (`git config --global init.defaultBranch main`), `git init`, `.gitignore` de Java e primeiro commit.
-3. Criar o repositório no GitHub e conectar o `origin`.
-4. ~~Salvar a história como `docs/historia.md`~~ ✅ (feito).
+| Arquivo | Conteúdo |
+|---|---|
+| `CONTEXTO.md` | escopo, decisões, regras, arquitetura, roadmap, estado |
+| `docs/historia.md` | bíblia da história (com spoilers) |
+| `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
+| `docs/decisoes.md` | registro de decisões (D1, D2 fechadas; 3 a 8 pendentes) |
+
+### O que falta para fechar a etapa 0
+
+1. `gh auth login` (VXT, no navegador) — único passo que a IA não pode fazer.
+2. Criar o repo `palavra-culpada` no GitHub, `origin` e primeiro `push`.
+3. Commit do `docs/ambiente.md` e `docs/decisoes.md`.
 
 ---
 
@@ -318,4 +327,4 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 4. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
 5. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
 
-**Já resolvidas:** numeração das fases (0–100), pistas por fase (4), divisão em atos (4 × 25).
+**Já resolvidas:** numeração das fases (0–100) e pistas por fase (4), reconfirmadas em 2026-12-07 — ver `docs/decisoes.md`. A divisão em atos está rascunhada em `docs/historia.md` (4 × 25) e precisa de confirmação formal antes da etapa 9.
