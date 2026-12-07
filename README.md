@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 2 (núcleo do jogo) concluída. Normalização e avaliação de chutes funcionam e estão cobertas por testes; a interface do jogo entra na etapa 4. O servidor da etapa 1 continua no ar.
+**Status:** etapa 3 (dicionário) concluída. Normalização, avaliação e validação de chutes estão prontas e testadas; a tela do jogo entra na etapa 4. O servidor da etapa 1 continua no ar.
 
 ## O jogo
 
@@ -23,6 +23,7 @@ Os modos desbloqueiam em sequência dentro de cada fase: Fácil → Médio → D
 - **Cinza:** letra não existe, ou já foi consumida por outras letras do chute (regra de repetidas em duas passadas).
 - Comparação sem acento (`ç` = `c`); ao acertar, a tela mostra a forma acentuada original.
 - A avaliação acontece no servidor: a palavra-resposta nunca chega ao navegador antes do fim da partida.
+- Só é aceito chute de 5 letras que exista no [dicionário embutido](docs/dicionario.md) (5.374 palavras).
 
 ### Exemplo de avaliação
 
@@ -70,6 +71,7 @@ A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
 ```
 src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e rotas
 src/main/java/br/com/vxt/palavraculpada/jogo/      regras do jogo (sem web, sem banco)
+src/main/resources/palavras.txt                     dicionário de 5.374 palavras aceitas
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
 src/main/resources/public/css/estilo.css           estilos servidos em /css/
 src/test/java/br/com/vxt/palavraculpada/           testes de integração e de domínio
@@ -81,6 +83,7 @@ src/test/java/br/com/vxt/palavraculpada/           testes de integração e de d
 |---|---|
 | [`CONTEXTO.md`](CONTEXTO.md) | escopo, decisões, regras do jogo, arquitetura, roadmap e estado atual |
 | [`docs/requisitos.md`](docs/requisitos.md) | requisitos funcionais e não funcionais, critérios de aceite e rastreabilidade |
+| [`docs/dicionario.md`](docs/dicionario.md) | origem, filtro, limitações e licença da lista de palavras |
 | [`docs/historia.md`](docs/historia.md) | bíblia da história — atenção: contém spoilers da trama inteira |
 | [`docs/ambiente.md`](docs/ambiente.md) | versões instaladas, configuração e reprodução do setup |
 | [`docs/decisoes.md`](docs/decisoes.md) | registro de decisões com motivo e consequência |

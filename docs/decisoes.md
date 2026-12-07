@@ -53,18 +53,30 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O dicionário e a `Partida` (etapas 3–4) são os donos da regra RN-01.
   - Toda cor é decidida no servidor; a UI só recebe o resultado.
 
+### D11 — Dicionário de chutes
+
+- **Data:** 2026-12-07
+- **Decisão:** a lista base é a do repositório [`Gpossas/Termo`](https://github.com/Gpossas/Termo) (MIT), arquivo `br-utf8.txt-5-letras.txt` no commit `77c7f35`. Depois do filtro (NFD, sem marcas, `^[A-Z]{5}$`, dedupe, ordenação) sobram **5.374 palavras**, versionadas em `src/main/resources/palavras.txt`. O `Dicionario` revalida o arquivo ao carregar e o `ValidadorChute` devolve `Optional<ErroChute>` (vazio, tamanho, não alfabético, fora do dicionário).
+- **Alternativas descartadas:** [`pythonprobr/palavras`](https://github.com/pythonprobr/palavras) (MPL-2.0, 10.584 palavras de 5 letras — amplo demais, aceita abreviações e formas raras); [`CaiqueDourado/dicionario-portugues`](https://github.com/CaiqueDourado/dicionario-portugues) (dados CC BY 4.0, compilação de origem difusa); lista própria inicial de ~2 mil palavras (risco de faltar palavra comum).
+- **Motivo:** MIT é simples de atribuir, o tamanho (~5 mil) é o de um jogo e não de um dicionário, e é o vocabulário que quem joga Termo espera ver aceito. A validação no carregamento transforma erro de conteúdo em falha de build.
+- **Consequências:**
+  - As 404 palavras-resposta da etapa 9 precisam existir neste arquivo; o teste da etapa 9 falha se alguma faltar.
+  - A origem, o filtro, o SHA-256 e o texto da licença MIT estão em [`dicionario.md`](dicionario.md).
+  - O arquivo derivado é versionado; não é baixado em tempo de execução.
+  - A licença do projeto em si continua pendente (decisão nº 6).
+
 ---
 
 ## Pendentes
 
 | # | Decisão | Prazo | Observação |
 |---|---|---|---|
-| 3 | Divisão em atos | antes da etapa 9 | Rascunho em [`historia.md`](historia.md): 4 atos de 25 fases (1–25, 26–50, 51–75, 76–100). Falta confirmação formal. |
-| 4 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | antes da etapa 8 | Define a query de "fase liberada" no `ProgressoRepositorio` |
-| 5 | Arquivo de dicionário pt-BR de 5 letras | antes da etapa 3 | Precisa de licença compatível e cobertura de palavras comuns |
-| 6 | Publicação: caseiro, nuvem ou local | antes da etapa 11 | Define se entra Docker, CI e custo mensal |
-| 7 | Identidade visual (paleta, tipografia, clima noir) | antes da etapa 10 | Vira o `static/css` e as variáveis de cor |
-| 8 | Estatísticas do jogador | antes da etapa 10 | Sequência de vitórias, tentativas médias, fases por modo |
+| 1 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | antes da etapa 8 | Define a query de "fase liberada" no `ProgressoRepositorio` |
+| 2 | Publicação: caseiro, nuvem ou local | antes da etapa 11 | Define se entra Docker, CI e custo mensal |
+| 3 | Identidade visual (paleta, tipografia, clima noir) | antes da etapa 10 | Vira o `static/css` e as variáveis de cor |
+| 4 | Estatísticas do jogador | antes da etapa 10 | Sequência de vitórias, tentativas médias, fases por modo |
+| 5 | Divisão em atos | antes da etapa 9 | Rascunho em [`historia.md`](historia.md): 4 atos de 25 fases (1–25, 26–50, 51–75, 76–100). Falta confirmação formal. |
+| 6 | Licença do projeto (código próprio) | antes da etapa 11 | O repositório é público e ainda não tem `LICENSE`; a lista de palavras já tem a licença dela documentada |
 
 ---
 

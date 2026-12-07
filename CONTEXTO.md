@@ -286,7 +286,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 2 — Núcleo do jogo (concluída).** Próxima: etapa 3 — dicionário e validação de chutes.
+**Etapa atual: 3 — Dicionário (concluída).** Próxima: etapa 4 — modo Clássico na web.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -308,9 +308,10 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 |---|---|
 | `CONTEXTO.md` | escopo, decisões, regras, arquitetura, roadmap, estado |
 | `docs/requisitos.md` | requisitos funcionais e não funcionais, critérios de aceite, rastreabilidade etapa → requisito |
+| `docs/dicionario.md` | origem, filtro, limitações e licença da lista de palavras |
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
-| `docs/decisoes.md` | registro de decisões (D1, D2 fechadas; 3 a 8 pendentes) |
+| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D11 fechadas; pendências 1–6) |
 
 ### Etapa 0 — concluída (2026-12-07)
 
@@ -355,14 +356,30 @@ Pegadinha encontrada: a porta 7070 estava ocupada por um processo `java` antigo.
 
 Correção registrada: o exemplo `MAGOA`/`AMIGO` do RF-07 estava errado na versão 1.0 do `requisitos.md`; o correto é `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE`. O teste agora fixa isso.
 
+### Etapa 3 — concluída (2026-12-07)
+
+**Entregue:** `src/main/resources/palavras.txt`, `Dicionario`, `ErroChute`, `ValidadorChute`, os testes dos três e `docs/dicionario.md`.
+
+| Item | Estado |
+|---|---|
+| Lista | [`Gpossas/Termo`](https://github.com/Gpossas/Termo) (MIT, commit `77c7f35`), filtro NFD + `^[A-Z]{5}$` + dedupe |
+| Arquivo | 5.374 palavras, 37.618 bytes, SHA-256 `0bc5640a…2fa53`, uma por linha |
+| `Dicionario` | carrega do classpath, valida cada linha, guarda em `TreeSet` imutável, `contem` normaliza |
+| `ValidadorChute` | devolve `Optional<ErroChute>`: `VAZIO`, `TAMANHO`, `NAO_ALFABETICO`, `FORA_DO_DICIONARIO` |
+| Testes | 45 no total (3 web + 42 de domínio), `BUILD SUCCESS` |
+| Licença | MIT da lista documentada em `docs/dicionario.md`; licença do projeto segue pendente (nº 6) |
+
+Limitação registrada: a lista não é exaustiva e aceita formas raras. As 404 respostas da etapa 9 precisam ser subconjunto dela; o teste daquela etapa vai falhar se faltar alguma. `ATOA`, por exemplo, não está (no original aparece como "à toa").
+
 ---
 
 ## 9. Decisões em aberto
 
 1. **Avanço de fase:** a próxima fase libera ao vencer o Fácil ou só ao completar os três modos? (antes da etapa 8)
-2. **Origem do dicionário:** qual arquivo de palavras pt-BR de 5 letras usar para validar chutes. (antes da etapa 3)
-3. **Publicação:** servidor caseiro, nuvem ou apenas local. (antes da etapa 11)
-4. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
-5. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
+2. **Publicação:** servidor caseiro, nuvem ou apenas local. (antes da etapa 11)
+3. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
+4. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
+5. **Divisão em atos:** rascunho de 4 × 25 fases; falta confirmação formal. (antes da etapa 9)
+6. **Licença do projeto:** o repositório é público e ainda não tem `LICENSE` próprio. (antes da etapa 11)
 
-**Já resolvidas:** numeração das fases (0–100) e pistas por fase (4), reconfirmadas em 2026-12-07 — ver `docs/decisoes.md`. A divisão em atos está rascunhada em `docs/historia.md` (4 × 25) e precisa de confirmação formal antes da etapa 9.
+**Já resolvidas:** numeração das fases (0–100), pistas por fase (4) e dicionário (lista do Termo, MIT, D11 em `docs/decisoes.md`, detalhes em `docs/dicionario.md`).

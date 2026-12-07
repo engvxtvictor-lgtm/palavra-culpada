@@ -245,7 +245,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Definir as métricas antes da etapa 10 (decisão pendente nº 5).
+- [ ] Definir as métricas antes da etapa 10 (decisão pendente nº 4).
 - [ ] Toda métrica precisa ser derivável do progresso já gravado ou de uma tabela nova justificada.
 - [ ] Estatísticas de usuário só são visíveis para ele mesmo.
 
@@ -255,7 +255,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Paleta, tipografia e componentes definidos antes da etapa 10 (decisão pendente nº 4).
+- [ ] Paleta, tipografia e componentes definidos antes da etapa 10 (decisão pendente nº 3).
 - [ ] Contraste mínimo AA (4.5:1 para texto normal).
 - [ ] Layout funcional de 360 px a 1440 px.
 - [ ] As cores de feedback (verde/amarelo/cinza) permanecem distinguíveis e não dependem só de cor (ícone ou rótulo acessível).
@@ -294,7 +294,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | RNF-07 | Cookie de sessão `HttpOnly`, `SameSite=Lax`; formulários mutáveis por POST; proteção CSRF a partir da etapa 7. | revisão + testes |
 | RNF-08 | Erros 4xx/5xx com página amigável; log sem dados sensíveis; stack trace só no log do servidor. | revisão |
 | RNF-09 | Resposta local < 300 ms (p95) para páginas de jogo. | medição manual |
-| RNF-10 | Publicação definida antes da etapa 11 (decisão pendente nº 3). | `docs/decisoes.md` |
+| RNF-10 | Publicação definida antes da etapa 11 (decisão pendente nº 2). | `docs/decisoes.md` |
 | RNF-11 | Conteúdo e interface em pt-BR; datas e números no formato brasileiro. | inspeção |
 
 ---
@@ -304,10 +304,11 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | # | Decisão | Bloqueia | Requisito afetado |
 |---|---|---|---|
 | 1 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | Etapa 8 | RF-04, RF-11 |
-| 2 | Qual dicionário pt-BR de 5 letras usar? | Etapa 3 | RF-06, RF-13, RN-07 |
-| 3 | Onde publicar (local, caseiro, nuvem)? | Etapa 11 | RNF-04, RNF-10 |
-| 4 | Identidade visual (paleta, tipografia, clima noir) | Etapa 10 | RF-16 |
-| 5 | Quais estatísticas exibir | Etapa 10 | RF-15 |
+| 2 | Onde publicar (local, caseiro, nuvem)? | Etapa 11 | RNF-04, RNF-10 |
+| 3 | Identidade visual (paleta, tipografia, clima noir) | Etapa 10 | RF-16 |
+| 4 | Quais estatísticas exibir | Etapa 10 | RF-15 |
+
+**Resolvida:** origem do dicionário (era a pendência nº 2) — lista do Termo, licença MIT, decisão D11 em [`decisoes.md`](decisoes.md) e detalhes em [`dicionario.md`](dicionario.md). As pendências de divisão em atos e licença do projeto estão só em `decisoes.md` porque não mudam critério de aceite.
 
 ---
 
@@ -318,7 +319,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | 0 | Ambiente, Git, GitHub, documentação | RNF-01, RNF-04 |
 | 1 | Esqueleto Maven + Javalin + Thymeleaf | RNF-01, RNF-03, RF-05 (esqueleto da rota) |
 | 2 | Normalizador e Avaliador com testes | RN-01, RN-02, RN-03, RF-07 |
-| 3 | Dicionário e validação de chutes | RF-06, RN-07 |
+| 3 | Dicionário e validação de chutes | RF-06, RN-01, RN-07 |
 | 4 | Modo Clássico na web | RF-05, RF-06, RF-07, RF-08, RN-08 |
 | 5 | Dueto e Quarteto | RF-09, RN-04, RN-05 |
 | 6 | Banco, migrations e repositórios | RF-12, RF-13 (estrutura), RNF-01 |
@@ -369,3 +370,18 @@ Uma etapa só fecha quando:
 - [x] O commit `feat:` da etapa está no GitHub.
 
 **Correção de documentação:** o exemplo do RF-07 para `MAGOA` contra `AMIGO` estava errado (apontava um verde na posição 3, mas `G` ≠ `I`). O comportamento correto é `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE`, agora fixado por teste.
+
+---
+
+## 12. Critérios de aceite da etapa 3 — Dicionário
+
+- [x] `src/main/resources/palavras.txt` tem 5.374 palavras únicas, uma por linha, 5 letras, sem acento e em maiúsculas.
+- [x] A origem, o commit usado, o filtro, o SHA-256 e a licença MIT estão em [`dicionario.md`](dicionario.md).
+- [x] `Dicionario.doClasspath()` carrega o arquivo e falha se o recurso não existir.
+- [x] O carregamento rejeita linha nula, vazia com conteúdo inválido, fora de 5 letras ou com caractere não alfabético.
+- [x] `Dicionario.contem` normaliza a entrada, ignora caixa/espaços e devolve `false` para nulo ou branco.
+- [x] `Dicionario.palavras()` é somente leitura.
+- [x] `ValidadorChute.validar` devolve `VAZIO`, `TAMANHO`, `NAO_ALFABETICO` ou `FORA_DO_DICIONARIO`, nessa ordem, e `Optional.empty()` para chute válido.
+- [x] Todo motivo de recusa tem mensagem em pt-BR.
+- [x] `mvn test` cobre dicionário e validador (45 testes no total).
+- [x] O commit `feat:` da etapa está no GitHub.
