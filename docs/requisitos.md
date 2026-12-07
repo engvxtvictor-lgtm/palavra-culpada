@@ -1,0 +1,354 @@
+# Requisitos — Palavra Culpada
+
+**Versão:** 1.0 — 2026-12-07
+**Papel deste arquivo:** transformar o escopo do [`CONTEXTO.md`](../CONTEXTO.md) em requisitos verificáveis. O contexto diz *o que o jogo é*; aqui dizemos *como provar que está pronto*. Cada etapa do roadmap aponta para os requisitos que entrega.
+
+Legenda: `[ ]` = critério ainda não implementado; `[x]` = implementado e coberto por teste ou verificação manual registrada.
+
+---
+
+## 1. Objetivo
+
+Um jogo web de palavras no estilo Termo, com uma campanha narrativa de mistério. O jogador interpreta uma detetive, avança por 101 fases (0 = tutorial, 1–100 = história) e, em cada fase, descobre palavras de 5 letras que funcionam como peças de evidência.
+
+O produto é um projeto de portfólio: precisa rodar, ser testável, ter histórico de commits legível e documentação suficiente para outra pessoa executar.
+
+---
+
+## 2. Escopo
+
+### 2.1 Dentro do MVP
+
+- 101 fases: fase 0 tutorial + 100 fases de história.
+- 4 pistas por fase; o modo define quantas entram na partida.
+- 3 modos por fase: Fácil (1 palavra, 6 tentativas), Médio (2 palavras, 7), Difícil (4 palavras, 9).
+- Avaliação de chutes no servidor, com a regra de letras repetidas em duas passadas.
+- Normalização de acentos e cedilha na comparação; exibição da forma acentuada ao acertar.
+- Cadastro, login e logout com BCrypt e sessão no servidor.
+- Progresso persistido por usuário, fase e modo.
+- Mapa de fases com desbloqueio.
+- Conteúdo (narrativa e pistas) carregado no banco via migration.
+- Interface em português do Brasil, responsiva e utilizável sem JavaScript.
+
+### 2.2 Fora do MVP
+
+- Ranking, placar global e comparação entre jogadores.
+- Multiplayer ou desafio assíncrono.
+- Aplicativo mobile nativo.
+- Recuperação de senha por e-mail, login social, 2FA.
+- Painel administrativo para editar fases pela web (o conteúdo entra por migration).
+- Internacionalização (o jogo é pt-BR).
+- Loja, conquistas, moedas, sons.
+- Tema claro/escuro alternável (a identidade visual é única, definida na etapa 10).
+
+---
+
+## 3. Atores
+
+| Ator | Descrição | O que pode fazer |
+|---|---|---|
+| Visitante | Pessoa sem sessão | Ver a página inicial, cadastrar-se, entrar |
+| Jogador | Usuário autenticado | Jogar fases, ver progresso, sair |
+| Sistema de conteúdo | Migrations + seed | Carregar fases, pistas e palavras-resposta |
+
+Não há administrador no MVP: o conteúdo é versionado em SQL.
+
+---
+
+## 4. Requisitos funcionais
+
+### RF-01 — Cadastro
+
+**História:** como visitante, quero criar uma conta para que meu progresso seja salvo.
+
+**Critérios de aceite**
+
+- [ ] Nome de usuário: 3 a 20 caracteres, apenas letras, números e `_`; espaços nas pontas são removidos.
+- [ ] Nome de usuário é único sem diferenciar maiúsculas de minúsculas (`Nara` e `nara` são o mesmo usuário).
+- [ ] Senha: mínimo de 8 caracteres; confirmação precisa ser igual.
+- [ ] A senha é gravada apenas como hash BCrypt (custo ≥ 10, alvo 12), nunca em texto puro.
+- [ ] Usuário duplicado devolve erro de formulário (HTTP 4xx), não HTTP 500.
+- [ ] Em erro, o formulário volta com o nome de usuário preenchido e a senha em branco.
+- [ ] Senha nunca aparece em resposta HTTP, log ou mensagem de erro.
+- [ ] Cadastro bem-sucedido autentica o jogador e redireciona para o mapa de fases.
+
+### RF-02 — Login
+
+**História:** como jogador cadastrado, quero entrar na minha conta.
+
+**Critérios de aceite**
+
+- [ ] Credenciais corretas criam a sessão e redirecionam para o mapa de fases.
+- [ ] Credenciais incorretas devolvem a mensagem genérica "usuário ou senha inválidos" — sem revelar qual campo errou.
+- [ ] A sessão é renovada no login (novo identificador), evitando fixação de sessão.
+- [ ] O cookie de sessão é `HttpOnly` e `SameSite=Lax`.
+- [ ] Rota protegida acessada sem sessão redireciona para `/login` e volta à rota original depois do login.
+
+### RF-03 — Logout
+
+**História:** como jogador, quero encerrar a sessão.
+
+**Critérios de aceite**
+
+- [ ] `POST /logout` invalida a sessão e redireciona para `/login`.
+- [ ] `GET /logout` não encerra sessão (evita logout por link/CSRF).
+- [ ] Depois do logout, rota protegida volta a redirecionar para `/login`.
+
+### RF-04 — Mapa de fases
+
+**História:** como jogador, quero ver onde estou e o que já completei.
+
+**Critérios de aceite**
+
+- [ ] Lista as fases de 0 a 100 em ordem crescente de `numero`.
+- [ ] Cada fase mostra o estado de cada modo: bloqueado, liberado ou concluído.
+- [ ] Modo concluído mostra a melhor quantidade de tentativas usadas.
+- [ ] Fase 0 aparece liberada para qualquer jogador autenticado.
+- [ ] Fase 1 aparece liberada para jogador sem progresso.
+- [ ] Fases sem liberação aparecem como bloqueadas, sem esconder o número e o título.
+- [ ] A regra de liberação de fases novas segue a decisão pendente nº 1 (ver seção 7).
+
+### RF-05 — Início de partida
+
+**História:** como jogador, quero começar uma partida em um modo de uma fase.
+
+**Critérios de aceite**
+
+- [ ] `GET /fase/{numero}/{modo}` abre a partida ou retoma a partida em andamento daquele modo.
+- [ ] Fase inexistente devolve 404; modo inválido devolve 404.
+- [ ] Modo bloqueado devolve 403 com explicação e link para o modo anterior.
+- [ ] A página mostra: número e título da fase, trecho da narrativa, pistas do modo, tabuleiro(s) e tentativas restantes.
+- [ ] A(s) palavra(s)-resposta não aparecem no HTML, em atributos, em JSON nem em comentários.
+- [ ] O estado da partida (respostas, chutes, tabuleiros, tentativas) fica no servidor, associado à sessão e ao jogador.
+
+### RF-06 — Envio de chute
+
+**História:** como jogador, quero enviar uma palavra e receber o feedback.
+
+**Critérios de aceite**
+
+- [ ] `POST /partida/chute` recebe exatamente um campo `palavra`.
+- [ ] O chute é normalizado: sem acentos, `ç` vira `c`, tudo em maiúsculas.
+- [ ] Chute com tamanho diferente de 5, com caractere não alfabético ou vazio é rejeitado com mensagem e **não consome tentativa**.
+- [ ] Chute fora do dicionário é rejeitado com mensagem e **não consome tentativa**.
+- [ ] Chute válido consome exatamente 1 tentativa, mesmo que resolva mais de uma palavra.
+- [ ] O mesmo chute é avaliado contra todas as palavras ainda não resolvidas.
+- [ ] Repetir um chute já enviado é permitido (e consome tentativa, como no Termo).
+
+### RF-07 — Avaliação de cores
+
+**História:** como jogador, quero saber quais letras estão certas, presentes ou ausentes.
+
+**Critérios de aceite**
+
+- [ ] **Verde:** letra existe na resposta e está na posição do chute.
+- [ ] **Amarelo:** letra existe na resposta, mas em outra posição, e ainda há ocorrência disponível.
+- [ ] **Cinza:** letra não existe na resposta ou todas as ocorrências já foram consumidas por verdes/amarelos.
+- [ ] O algoritmo usa duas passadas: primeiro marca verdes e conta sobras; depois marca amarelos consumindo as sobras; o resto é cinza.
+- [ ] Resposta `AMIGO` com chute `AAAAA` produz `CERTA, AUSENTE, AUSENTE, AUSENTE, AUSENTE`.
+- [ ] Resposta `AMIGO` com chute `MAGOA` produz `PRESENTE, PRESENTE, CERTA, AUSENTE, PRESENTE` (considerando as sobras).
+- [ ] A avaliação acontece no servidor; o navegador recebe apenas letras e cores.
+
+### RF-08 — Vitória, derrota e revelação
+
+**História:** como jogador, quero saber quando ganhei ou perdi e ver a resposta.
+
+**Critérios de aceite**
+
+- [ ] Vitória quando todas as palavras da partida forem descobertas dentro do limite de tentativas.
+- [ ] Derrota quando as tentativas acabarem com pelo menos uma palavra não descoberta.
+- [ ] Ao terminar, a página revela as respostas na forma acentuada original.
+- [ ] Depois de terminada, a partida não aceita novos chutes (HTTP 409 ou página de resultado).
+- [ ] Vitória grava/atualiza o progresso do modo e libera o próximo modo da mesma fase.
+- [ ] Derrota não libera o próximo modo.
+- [ ] Em ambos os casos o jogador pode iniciar uma nova partida no mesmo modo.
+
+### RF-09 — Dueto e Quarteto
+
+**História:** como jogador, quero jogar modos com 2 e 4 palavras ao mesmo tempo.
+
+**Critérios de aceite**
+
+- [ ] Médio usa as pistas 1 e 2; Difícil usa as pistas 1 a 4.
+- [ ] O mesmo chute vale para todas as palavras ainda não resolvidas, cada uma com seu tabuleiro.
+- [ ] Palavra resolvida fica travada: chutes seguintes não alteram o tabuleiro dela.
+- [ ] Uma palavra resolvida na tentativa *k* não encerra a partida se ainda houver outras.
+- [ ] Vitória exige todas as palavras resolvidas dentro do limite (7 no Médio, 9 no Difícil).
+- [ ] O layout mostra um tabuleiro por palavra, identificado pela pista correspondente.
+
+### RF-10 — Desbloqueio de modos
+
+**História:** como jogador, quero que o jogo me apresente os modos em ordem de dificuldade.
+
+**Critérios de aceite**
+
+- [ ] Em uma fase comum, Médio só libera após vitória no Fácil da mesma fase.
+- [ ] Difícil só libera após vitória no Médio da mesma fase.
+- [ ] A fase 0 (tutorial) libera os três modos desde o início.
+- [ ] Concluir um modo não bloqueia os anteriores; todos os modos concluídos continuam jogáveis.
+- [ ] O desbloqueio é calculado no servidor a cada requisição, não confiando em estado do navegador.
+
+### RF-11 — Avanço de fase (pendente)
+
+**História:** como jogador, quero saber quando a próxima fase da história libera.
+
+**Critérios de aceite**
+
+- [ ] Definir entre: (a) liberar ao vencer o Fácil ou (b) liberar só ao completar os três modos.
+- [ ] A regra escolhida precisa de teste automatizado no repositório de progresso.
+- [ ] Enquanto não decidida, a implementação usa a opção (b) e a decisão fica registrada em `docs/decisoes.md`.
+
+> **Decisão pendente nº 1.** Pergunta única: a fase seguinte libera ao vencer o Fácil ou só depois dos três modos?
+
+### RF-12 — Progresso persistido
+
+**História:** como jogador, quero voltar depois e continuar de onde parei.
+
+**Critérios de aceite**
+
+- [ ] Existe no máximo um registro de progresso por `(usuario_id, fase_id, modo)`.
+- [ ] O registro guarda `concluido_em` e `tentativas_usadas`.
+- [ ] `tentativas_usadas` guarda o melhor resultado (menor número), não o último.
+- [ ] Rejogar um modo concluído pode melhorar o número, nunca piorar.
+- [ ] Progresso sobrevive a reinício do servidor.
+- [ ] Visitante sem conta não grava progresso.
+
+### RF-13 — Conteúdo das fases
+
+**História:** como jogador, quero uma história coerente e pistas justas.
+
+**Critérios de aceite**
+
+- [ ] 101 fases (0–100), cada uma com título, ato e trecho de narrativa.
+- [ ] 4 pistas por fase, com `ordem` de 1 a 4 e texto em pt-BR.
+- [ ] Total de 404 palavras-resposta (101 × 4).
+- [ ] Toda palavra-resposta tem 5 letras, forma digitável sem acento, existe no dicionário e é única dentro da fase.
+- [ ] A pista 1 é resolvível isoladamente; a pista 4 pode depender do resto do ato.
+- [ ] O conteúdo é carregado por migration versionada, não por edição manual no banco.
+- [ ] Um teste automatizado valida as 404 palavras antes do carregamento (5 letras, sem acento, presentes no dicionário).
+
+### RF-14 — Tutorial (fase 0)
+
+**História:** como jogador novo, quero aprender as regras dentro da ficção.
+
+**Critérios de aceite**
+
+- [ ] A fase 0 ensina verde, amarelo, cinza e a regra de letras repetidas.
+- [ ] A fase 0 libera Fácil, Médio e Difícil de imediato.
+- [ ] Concluir a fase 0 não é pré-requisito para a fase 1 (mas é o caminho recomendado).
+- [ ] O texto do tutorial usa o caderno de campo da detetive, sem quebrar o tom da história.
+
+### RF-15 — Estatísticas (pendente)
+
+**História:** como jogador, quero ver meu desempenho.
+
+**Critérios de aceite**
+
+- [ ] Definir as métricas antes da etapa 10 (decisão pendente nº 5).
+- [ ] Toda métrica precisa ser derivável do progresso já gravado ou de uma tabela nova justificada.
+- [ ] Estatísticas de usuário só são visíveis para ele mesmo.
+
+### RF-16 — Identidade visual (pendente)
+
+**História:** como jogador, quero uma interface com clima de mistério/noir.
+
+**Critérios de aceite**
+
+- [ ] Paleta, tipografia e componentes definidos antes da etapa 10 (decisão pendente nº 4).
+- [ ] Contraste mínimo AA (4.5:1 para texto normal).
+- [ ] Layout funcional de 360 px a 1440 px.
+- [ ] As cores de feedback (verde/amarelo/cinza) permanecem distinguíveis e não dependem só de cor (ícone ou rótulo acessível).
+
+---
+
+## 5. Regras de negócio
+
+| ID | Regra |
+|---|---|
+| RN-01 | Toda palavra do jogo (resposta ou chute) tem exatamente 5 letras. |
+| RN-02 | Comparação sempre normalizada: sem acento, `ç` = `c`, maiúsculas. A exibição usa a forma original acentuada. |
+| RN-03 | A avaliação de cores usa duas passadas e trata letras repetidas desde a primeira versão. |
+| RN-04 | Tentativas por modo: Fácil 6, Médio 7, Difícil 9. Não variam por fase. |
+| RN-05 | Pistas por modo: Fácil 1, Médio 2, Difícil 4. |
+| RN-06 | As 4 palavras-resposta de uma mesma fase são distintas entre si. |
+| RN-07 | Chute só é aceito se existir no dicionário pt-BR carregado pelo servidor. |
+| RN-08 | Uma palavra resolvida fica travada; a partida segue até resolver todas ou esgotar tentativas. |
+| RN-09 | A palavra-resposta nunca é enviada ao navegador antes do fim da partida. |
+| RN-10 | Senha só existe como hash BCrypt; nunca é registrada em log nem devolvida em resposta. |
+| RN-11 | Vitória no modo N libera o modo N+1 da mesma fase, exceto na fase 0, que já nasce com os três liberados. |
+| RN-12 | O progresso guarda o melhor número de tentativas por modo, não o último. |
+
+---
+
+## 6. Requisitos não funcionais
+
+| ID | Requisito | Como verificar |
+|---|---|---|
+| RNF-01 | Java 21, Javalin 7, Thymeleaf no servidor, Maven, PostgreSQL, Flyway, BCrypt, JUnit 5. | `pom.xml` e `mvn -v` |
+| RNF-02 | Testes automatizados: unidade para o domínio (sem web/banco) e integração para rotas. | `mvn test` verde |
+| RNF-03 | Renderização no servidor; o jogo funciona com JavaScript desativado (o teclado virtual é melhoria progressiva). | teste com JS desligado na etapa 10 |
+| RNF-04 | Configuração por variável de ambiente (`PORT`, `DATABASE_URL`, etc.); nenhum segredo no repositório. | `.env.example` + `.gitignore` |
+| RNF-05 | Layout responsivo de 360 px a 1440 px, sem scroll horizontal. | inspeção visual + DevTools |
+| RNF-06 | HTML semântico, foco visível, navegação por teclado, contraste AA, `lang="pt-BR"`. | inspeção + axe DevTools |
+| RNF-07 | Cookie de sessão `HttpOnly`, `SameSite=Lax`; formulários mutáveis por POST; proteção CSRF a partir da etapa 7. | revisão + testes |
+| RNF-08 | Erros 4xx/5xx com página amigável; log sem dados sensíveis; stack trace só no log do servidor. | revisão |
+| RNF-09 | Resposta local < 300 ms (p95) para páginas de jogo. | medição manual |
+| RNF-10 | Publicação definida antes da etapa 11 (decisão pendente nº 3). | `docs/decisoes.md` |
+| RNF-11 | Conteúdo e interface em pt-BR; datas e números no formato brasileiro. | inspeção |
+
+---
+
+## 7. Decisões pendentes que afetam requisitos
+
+| # | Decisão | Bloqueia | Requisito afetado |
+|---|---|---|---|
+| 1 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | Etapa 8 | RF-04, RF-11 |
+| 2 | Qual dicionário pt-BR de 5 letras usar? | Etapa 3 | RF-06, RF-13, RN-07 |
+| 3 | Onde publicar (local, caseiro, nuvem)? | Etapa 11 | RNF-04, RNF-10 |
+| 4 | Identidade visual (paleta, tipografia, clima noir) | Etapa 10 | RF-16 |
+| 5 | Quais estatísticas exibir | Etapa 10 | RF-15 |
+
+---
+
+## 8. Rastreabilidade etapa → requisito
+
+| Etapa | Entrega | Requisitos |
+|---|---|---|
+| 0 | Ambiente, Git, GitHub, documentação | RNF-01, RNF-04 |
+| 1 | Esqueleto Maven + Javalin + Thymeleaf | RNF-01, RNF-03, RF-05 (esqueleto da rota) |
+| 2 | Normalizador e Avaliador com testes | RN-01, RN-02, RN-03, RF-07 |
+| 3 | Dicionário e validação de chutes | RF-06, RN-07 |
+| 4 | Modo Clássico na web | RF-05, RF-06, RF-07, RF-08, RN-08 |
+| 5 | Dueto e Quarteto | RF-09, RN-04, RN-05 |
+| 6 | Banco, migrations e repositórios | RF-12, RF-13 (estrutura), RNF-01 |
+| 7 | Cadastro, login e sessão | RF-01, RF-02, RF-03, RN-10, RNF-07 |
+| 8 | Mapa, narrativa e desbloqueio | RF-04, RF-10, RF-11, RF-14 |
+| 9 | 101 fases carregadas e validadas | RF-13, RF-14 |
+| 10 | CSS, teclado virtual, animações, estatísticas | RF-15, RF-16, RNF-05, RNF-06 |
+| 11 | README final, capturas, deploy | RNF-10 |
+
+---
+
+## 9. Definição de pronto (global)
+
+Uma etapa só fecha quando:
+
+1. `mvn test` passa localmente.
+2. A aplicação sobe com `mvn exec:java` (ou comando documentado) e o objetivo da etapa é verificável na tela ou na API.
+3. O `README.md` explica como rodar e o que mudou.
+4. `CONTEXTO.md` e `docs/decisoes.md` refletem o estado real.
+5. O commit segue Conventional Commits e está no `origin/main`.
+6. Nenhum segredo, senha ou resposta de fase aparece no repositório.
+
+---
+
+## 10. Critérios de aceite da etapa 1 — Esqueleto web
+
+- [x] `mvn -q test` termina com `BUILD SUCCESS`.
+- [x] `mvn exec:java` sobe o servidor em `http://localhost:7070`.
+- [x] `GET /` devolve 200 e HTML contendo o título "Palavra Culpada".
+- [x] A página é renderizada pelo Thymeleaf: um valor vindo do model aparece no HTML e a expressão `th:text` **não** aparece crua no source.
+- [x] `GET /css/estilo.css` devolve 200 com o conteúdo do arquivo estático.
+- [x] `GET /rota-inexistente` devolve 404.
+- [x] O teste de integração cobre `/` e o arquivo estático, e roda junto com `mvn test`.
+- [x] O commit `feat: ...` da etapa está no GitHub.

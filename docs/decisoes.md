@@ -31,6 +31,17 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - A pista 1 precisa ser resolvível sozinha; a 4 pode depender do resto do ato.
   - Toda palavra-resposta: 5 letras, existe no dicionário pt-BR, sem acento na forma digitada.
 
+### D9 — Versões da stack web e charset do HTML
+
+- **Data:** 2026-12-07
+- **Decisão:** Javalin **7.3.0** com `javalin-rendering-thymeleaf` 7.3.0 (Thymeleaf 3.1.7), JUnit **5.14.5**, `slf4j-simple` 2.0.20, compiler plugin 3.14.1, surefire 3.6.1, exec 3.8.0. Rotas configuradas dentro de `Javalin.create(config -> ...)` via `config.routes`. O handler que renderiza define `Content-Type: text/html; charset=UTF-8`, porque `ctx.render()` sozinho grava `text/html` sem charset.
+- **Alternativa descartada:** Javalin 6.x; JUnit 6; deixar o charset para o navegador adivinhar.
+- **Motivo:** versões verificadas no Maven Central em 2026-12-07; charset explícito evita acento quebrado em clientes que ignoram o `<meta charset>`.
+- **Consequências:**
+  - Toda rota que renderiza template precisa repetir o `contentType` com charset (ou centralizar num helper a partir da etapa 4).
+  - O cache de template fica desligado em desenvolvimento; ligar em produção é decisão da etapa 10.
+  - A porta vem de `PORT`, com 7070 como padrão.
+
 ---
 
 ## Pendentes
