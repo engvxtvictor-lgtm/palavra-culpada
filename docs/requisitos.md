@@ -141,12 +141,13 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] **Verde:** letra existe na resposta e está na posição do chute.
-- [ ] **Amarelo:** letra existe na resposta, mas em outra posição, e ainda há ocorrência disponível.
-- [ ] **Cinza:** letra não existe na resposta ou todas as ocorrências já foram consumidas por verdes/amarelos.
-- [ ] O algoritmo usa duas passadas: primeiro marca verdes e conta sobras; depois marca amarelos consumindo as sobras; o resto é cinza.
-- [ ] Resposta `AMIGO` com chute `AAAAA` produz `CERTA, AUSENTE, AUSENTE, AUSENTE, AUSENTE`.
-- [ ] Resposta `AMIGO` com chute `MAGOA` produz `PRESENTE, PRESENTE, CERTA, AUSENTE, PRESENTE` (considerando as sobras).
+- [x] **Verde:** letra existe na resposta e está na posição do chute.
+- [x] **Amarelo:** letra existe na resposta, mas em outra posição, e ainda há ocorrência disponível.
+- [x] **Cinza:** letra não existe na resposta ou todas as ocorrências já foram consumidas por verdes/amarelos.
+- [x] O algoritmo usa duas passadas: primeiro marca verdes e conta sobras; depois marca amarelos consumindo as sobras; o resto é cinza.
+- [x] Resposta `ARARA` com chute `AAAAA` produz `CERTA, AUSENTE, CERTA, AUSENTE, CERTA`.
+- [x] Resposta `AMIGO` com chute `MAGOA` produz `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE` (o segundo `A` do chute não tem ocorrência sobrando).
+- [x] Resposta `ABRIR` com chute `ARARA` produz `CERTA, PRESENTE, AUSENTE, PRESENTE, AUSENTE` (o `A` verde consome a ocorrência única; os outros `A` ficam cinza).
 - [ ] A avaliação acontece no servidor; o navegador recebe apenas letras e cores.
 
 ### RF-08 — Vitória, derrota e revelação
@@ -352,3 +353,19 @@ Uma etapa só fecha quando:
 - [x] `GET /rota-inexistente` devolve 404.
 - [x] O teste de integração cobre `/` e o arquivo estático, e roda junto com `mvn test`.
 - [x] O commit `feat: ...` da etapa está no GitHub.
+
+---
+
+## 11. Critérios de aceite da etapa 2 — Núcleo do jogo
+
+- [x] Existe `Normalizador.normalizar`, com acentos removidos, `ç` → `c`, maiúsculas e espaços das pontas removidos.
+- [x] `Normalizador` rejeita `null` com `IllegalArgumentException`.
+- [x] Existe o enum `Cor` com `CERTA`, `PRESENTE` e `AUSENTE`.
+- [x] `Avaliador.avaliar(chute, resposta)` devolve uma lista imutável com uma cor por letra.
+- [x] A avaliação usa duas passadas e os casos de letras repetidas estão cobertos por teste (`MAGOA`/`AMIGO`, `AAAAA`/`ARARA`, `COROA`/`CARRO`, `ARARA`/`ABRIR`).
+- [x] `Avaliador` normaliza as entradas antes de comparar.
+- [x] `Avaliador` rejeita nulo, vazio, caractere não alfabético e tamanhos diferentes.
+- [x] A suíte inteira roda em `mvn test` sem precisar de servidor nem banco.
+- [x] O commit `feat:` da etapa está no GitHub.
+
+**Correção de documentação:** o exemplo do RF-07 para `MAGOA` contra `AMIGO` estava errado (apontava um verde na posição 3, mas `G` ≠ `I`). O comportamento correto é `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE`, agora fixado por teste.

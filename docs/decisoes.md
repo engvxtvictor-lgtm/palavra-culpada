@@ -42,6 +42,17 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O cache de template fica desligado em desenvolvimento; ligar em produção é decisão da etapa 10.
   - A porta vem de `PORT`, com 7070 como padrão.
 
+### D10 — Algoritmo de avaliação e escopo do domínio
+
+- **Data:** 2026-12-07
+- **Decisão:** o pacote `jogo` é Java puro, sem Javalin e sem banco. `Normalizador` usa `java.text.Normalizer` (NFD) + remoção de `\p{M}`; a cedilha cai junto como marca combinante. `Avaliador` marca verdes primeiro, conta as sobras da resposta num `HashMap<Character,Integer>` e só depois distribui amarelos; devolve `List<Cor>` imutável. O avaliador é genérico quanto ao tamanho das palavras.
+- **Alternativas descartadas:** comparar com `toLowerCase` e tabela manual de acentos (mais código e mais buraco); marcar amarelos numa passada só (bug de letras repetidas); validar "5 letras" dentro do avaliador.
+- **Motivo:** separar algoritmo de regra de partida facilita testar o núcleo e permite reusar o mesmo avaliador nos três modos; o teste de "5 letras" fica na etapa 3/4, onde existe dicionário.
+- **Consequências:**
+  - `Avaliador` rejeita nulo, vazio, não-letra e tamanhos diferentes com `IllegalArgumentException`.
+  - O dicionário e a `Partida` (etapas 3–4) são os donos da regra RN-01.
+  - Toda cor é decidida no servidor; a UI só recebe o resultado.
+
 ---
 
 ## Pendentes

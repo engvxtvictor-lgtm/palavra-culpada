@@ -286,7 +286,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 1 — Esqueleto web (concluída).** Próxima: etapa 2 — núcleo do jogo sem web.
+**Etapa atual: 2 — Núcleo do jogo (concluída).** Próxima: etapa 3 — dicionário e validação de chutes.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -339,6 +339,21 @@ Nota sobre o login: o botão "Authorize github" da página de device flow do Git
 | Template | cache desligado em desenvolvimento; decisão de produção fica para a etapa 10 |
 
 Pegadinha encontrada: a porta 7070 estava ocupada por um processo `java` antigo. Antes de subir o servidor, conferir com `Get-NetTCPConnection -LocalPort 7070`. Também há dois `java` no PATH (atalho Oracle e Adoptium), ambos 21 — usar `"$env:JAVA_HOME\bin\java.exe"` quando a origem importar.
+
+### Etapa 2 — concluída (2026-12-07)
+
+**Entregue:** pacote `br.com.vxt.palavraculpada.jogo` com `Normalizador`, `Cor` e `Avaliador`, mais `NormalizadorTest` e `AvaliadorTest`.
+
+| Item | Estado |
+|---|---|
+| `Normalizador.normalizar` | NFD + remoção de marcas combinantes, `trim()`, `toUpperCase(Locale.ROOT)`; `null` → `IllegalArgumentException` |
+| `Cor` | `CERTA`, `PRESENTE`, `AUSENTE` |
+| `Avaliador.avaliar` | duas passadas, mapa de sobras, lista imutável, entradas normalizadas |
+| Validações | nulo, vazio, caractere não alfabético e tamanhos diferentes → `IllegalArgumentException` |
+| Testes | 24 no total (3 de integração + 14 do avaliador + 7 do normalizador), `BUILD SUCCESS` |
+| Escopo do avaliador | genérico quanto ao tamanho; a regra de 5 letras fica na partida/dicionário (etapas 3–4) |
+
+Correção registrada: o exemplo `MAGOA`/`AMIGO` do RF-07 estava errado na versão 1.0 do `requisitos.md`; o correto é `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE`. O teste agora fixa isso.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 1 (esqueleto web) concluída. O servidor sobe, serve a página inicial renderizada no servidor e os testes de integração passam. As regras do jogo ainda não existem.
+**Status:** etapa 2 (núcleo do jogo) concluída. Normalização e avaliação de chutes funcionam e estão cobertas por testes; a interface do jogo entra na etapa 4. O servidor da etapa 1 continua no ar.
 
 ## O jogo
 
@@ -23,6 +23,16 @@ Os modos desbloqueiam em sequência dentro de cada fase: Fácil → Médio → D
 - **Cinza:** letra não existe, ou já foi consumida por outras letras do chute (regra de repetidas em duas passadas).
 - Comparação sem acento (`ç` = `c`); ao acertar, a tela mostra a forma acentuada original.
 - A avaliação acontece no servidor: a palavra-resposta nunca chega ao navegador antes do fim da partida.
+
+### Exemplo de avaliação
+
+Resposta `ABRIR`, chute `ARARA`:
+
+| A | R | A | R | A |
+|---|---|---|---|---|
+| 🟩 | 🟨 | ⬛ | 🟨 | ⬛ |
+
+O primeiro `A` é verde e "gasta" a única ocorrência de `A` na resposta; por isso os outros dois `A` do chute ficam cinza. Contar os verdes antes dos amarelos é o que evita o bug clássico de letras repetidas.
 
 ## Stack
 
@@ -59,9 +69,10 @@ A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
 
 ```
 src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e rotas
+src/main/java/br/com/vxt/palavraculpada/jogo/      regras do jogo (sem web, sem banco)
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
 src/main/resources/public/css/estilo.css           estilos servidos em /css/
-src/test/java/br/com/vxt/palavraculpada/AppTest.java  testes de integração
+src/test/java/br/com/vxt/palavraculpada/           testes de integração e de domínio
 ```
 
 ## Documentação
