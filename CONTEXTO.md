@@ -286,7 +286,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 0 — Ambiente e Git (fechando).**
+**Etapa atual: 1 — Esqueleto web (concluída).** Próxima: etapa 2 — núcleo do jogo sem web.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -307,6 +307,7 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | Arquivo | Conteúdo |
 |---|---|
 | `CONTEXTO.md` | escopo, decisões, regras, arquitetura, roadmap, estado |
+| `docs/requisitos.md` | requisitos funcionais e não funcionais, critérios de aceite, rastreabilidade etapa → requisito |
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
 | `docs/decisoes.md` | registro de decisões (D1, D2 fechadas; 3 a 8 pendentes) |
@@ -318,9 +319,26 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `gh` autenticado | ✅ `engvxtvictor-lgtm` (escopos `gist`, `read:org`, `repo`; token no keyring do Windows) |
 | Repositório remoto | ✅ público: https://github.com/engvxtvictor-lgtm/palavra-culpada |
 | `origin` + `main` | ✅ `## main...origin/main`, sem divergência |
-| Commits | ✅ 2 (`ef15e79` inicial, `52ec67d` docs) |
+| Commits | ✅ 3 (`ef15e79` inicial, `52ec67d` docs, `bb55288` remoto/etapa 0) |
 
 Nota sobre o login: o botão "Authorize github" da página de device flow do GitHub fica `disabled` em cargas automatizadas. A autorização foi submetida pelo próprio fluxo do site (POST autenticado, mesma sessão do navegador), a pedido do VXT.
+
+### Etapa 1 — concluída (2026-12-07)
+
+**Entregue:** `docs/requisitos.md`, `pom.xml`, `App.java`, `inicio.html`, `estilo.css` e `AppTest.java`.
+
+| Item | Estado |
+|---|---|
+| Versões fixadas | Javalin 7.3.0 (com `javalin-rendering-thymeleaf` 7.3.0, que traz Thymeleaf 3.1.7), JUnit 5.14.5, slf4j-simple 2.0.20 |
+| Build | `mvn test` → `BUILD SUCCESS`, 3 testes de integração |
+| Servidor | `mvn exec:java` em `http://localhost:7070`; `PORT` sobrescreve a porta |
+| `GET /` | 200, HTML renderizado pelo Thymeleaf (model visível, `th:text` não vaza) |
+| `GET /css/estilo.css` | 200, `text/css`, arquivo servido de `src/main/resources/public` |
+| Rota inexistente | 404 |
+| Encoding | `Content-Type: text/html;charset=utf-8` (o `render()` do Javalin define `text/html` sem charset; corrigido no handler) |
+| Template | cache desligado em desenvolvimento; decisão de produção fica para a etapa 10 |
+
+Pegadinha encontrada: a porta 7070 estava ocupada por um processo `java` antigo. Antes de subir o servidor, conferir com `Get-NetTCPConnection -LocalPort 7070`. Também há dois `java` no PATH (atalho Oracle e Adoptium), ambos 21 — usar `"$env:JAVA_HOME\bin\java.exe"` quando a origem importar.
 
 ---
 

@@ -1,0 +1,191 @@
+/*
+ * Estilo provisório da etapa 1.
+ * A identidade visual definitiva (paleta, tipografia, clima noir) entra na etapa 10.
+ */
+
+:root {
+    --fundo: #0e1116;
+    --fundo-alto: #161b22;
+    --borda: #2b333d;
+    --texto: #ece7dc;
+    --texto-fraco: #a7b0ba;
+    --destaque: #d8a64a;
+    --destaque-forte: #f0c675;
+    --verde: #6aa574;
+    --sombra: rgba(0, 0, 0, 0.35);
+    --raio: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 0%, #1b2430 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, #241d14 0%, transparent 40%),
+        var(--fundo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+}
+
+.pagina {
+    width: min(880px, 100% - 2.5rem);
+    margin: 0 auto;
+    padding: 3.5rem 0 4rem;
+}
+
+.cabecalho {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.etiqueta {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    color: var(--destaque);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--texto);
+}
+
+.subtitulo {
+    margin: 0.4rem 0 0;
+    color: var(--texto-fraco);
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+}
+
+.cartao {
+    margin-top: 1.25rem;
+    padding: 1.6rem 1.8rem;
+    background: linear-gradient(180deg, var(--fundo-alto), #12161c);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: 0 18px 40px -24px var(--sombra);
+}
+
+.cartao h2 {
+    margin: 0 0 0.9rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--destaque-forte);
+}
+
+.cartao p {
+    margin: 0 0 0.75rem;
+}
+
+.cartao p:last-child {
+    margin-bottom: 0;
+}
+
+.nota {
+    color: var(--texto-fraco);
+    font-size: 0.9rem;
+}
+
+.tabela-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+}
+
+th {
+    color: var(--texto-fraco);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(216, 166, 74, 0.06);
+}
+
+.lista {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--texto);
+}
+
+.lista li + li {
+    margin-top: 0.4rem;
+}
+
+.rodape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    justify-content: space-between;
+    margin-top: 2.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--borda);
+    color: var(--texto-fraco);
+    font-size: 0.85rem;
+}
+
+a {
+    color: var(--destaque);
+}
+
+a:hover,
+a:focus-visible {
+    color: var(--destaque-forte);
+}
+
+a:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+    .pagina {
+        padding-top: 2.2rem;
+    }
+
+    .cartao {
+        padding: 1.25rem 1.15rem;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+
+    th,
+    td {
+        padding: 0.55rem 0.5rem;
+    }
+}

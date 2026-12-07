@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 0 (ambiente e repositório) concluída. Ainda sem código executável — a etapa 1 é o esqueleto Javalin + Thymeleaf.
+**Status:** etapa 1 (esqueleto web) concluída. O servidor sobe, serve a página inicial renderizada no servidor e os testes de integração passam. As regras do jogo ainda não existem.
 
 ## O jogo
 
@@ -45,13 +45,31 @@ Detalhes de instalação, variáveis de ambiente e as pegadinhas do PATH no Wind
 
 ## Como rodar
 
-Ainda não há código executável. O passo a passo entra aqui na etapa 1, junto com o `pom.xml`.
+```powershell
+# testes
+mvn test
+
+# servidor em http://localhost:7070
+mvn exec:java
+```
+
+A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
+
+### Estrutura
+
+```
+src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e rotas
+src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
+src/main/resources/public/css/estilo.css           estilos servidos em /css/
+src/test/java/br/com/vxt/palavraculpada/AppTest.java  testes de integração
+```
 
 ## Documentação
 
 | Arquivo | Conteúdo |
 |---|---|
 | [`CONTEXTO.md`](CONTEXTO.md) | escopo, decisões, regras do jogo, arquitetura, roadmap e estado atual |
+| [`docs/requisitos.md`](docs/requisitos.md) | requisitos funcionais e não funcionais, critérios de aceite e rastreabilidade |
 | [`docs/historia.md`](docs/historia.md) | bíblia da história — atenção: contém spoilers da trama inteira |
 | [`docs/ambiente.md`](docs/ambiente.md) | versões instaladas, configuração e reprodução do setup |
 | [`docs/decisoes.md`](docs/decisoes.md) | registro de decisões com motivo e consequência |

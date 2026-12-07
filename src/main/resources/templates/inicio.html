@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' — ' + ${subtitulo}">Palavra Culpada — Um caso em cinco letras</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Etapa 1 · esqueleto no ar</p>
+        <h1 th:text="${titulo}">Palavra Culpada</h1>
+        <p class="subtitulo" th:text="${subtitulo}">Um caso em cinco letras</p>
+    </header>
+
+    <section class="cartao" aria-labelledby="status">
+        <h2 id="status">Servidor de pé</h2>
+        <p th:text="${mensagem}">
+            O esqueleto está no ar.
+        </p>
+        <p class="nota">
+            Renderizado no servidor com <strong>Javalin</strong> e <strong>Thymeleaf</strong>.
+            Versão <span th:text="${versao}">0.1.0</span>.
+        </p>
+    </section>
+
+    <section class="cartao" aria-labelledby="modos">
+        <h2 id="modos">Os três modos</h2>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Modo</th>
+                    <th scope="col">Variante</th>
+                    <th scope="col">Palavras</th>
+                    <th scope="col">Tentativas</th>
+                    <th scope="col">Pistas</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="modo : ${modos}">
+                    <td th:text="${modo['nome']}">Fácil</td>
+                    <td th:text="${modo['variante']}">Clássico</td>
+                    <td th:text="${modo['palavras']}">1</td>
+                    <td th:text="${modo['tentativas']}">6</td>
+                    <td th:text="${modo['pistas']}">1</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cartao" aria-labelledby="proximo">
+        <h2 id="proximo">O que vem agora</h2>
+        <ol class="lista">
+            <li>O núcleo do jogo: normalizador e avaliador de chutes, com testes.</li>
+            <li>O dicionário pt-BR que valida as palavras digitadas.</li>
+            <li>O tabuleiro do modo Clássico na web.</li>
+        </ol>
+    </section>
+
+    <footer class="rodape">
+        <span>Java 21 · Javalin 7 · Thymeleaf</span>
+        <a href="https://github.com/engvxtvictor-lgtm/palavra-culpada">Repositório no GitHub</a>
+    </footer>
+
+</main>
+</body>
+</html>
