@@ -1,0 +1,321 @@
+# Palavra Culpada — Contexto de Desenvolvimento
+
+> Documento de contexto do projeto. Coloque na raiz do repositório e cole (ou anexe) no início de cada sessão com a IA, para ela retomar de onde paramos.
+> **Última atualização:** 2026-12-07
+
+**Autor:** VXT (José Victor)
+**Objetivo:** projeto de portfólio / GitHub
+**Formato:** jogo web, construído do zero, de forma interativa com a IA como mentora
+
+---
+
+## 1. Visão geral
+
+**Palavra Culpada** é um jogo no estilo Termo (a versão brasileira do Wordle) com uma história de mistério/detetive. O jogador avança por **101 fases (0 a 100)**, onde a fase **0 é o tutorial**. Cada fase é um trecho da história e traz pistas narrativas; a resposta de cada pista é uma palavra de 5 letras, que o jogador descobre chutando, como no Termo.
+
+Cada fase pode ser jogada em três modos, que se desbloqueiam em sequência:
+
+| Modo    | Variante no Termo | Palavras ao mesmo tempo | Tentativas |
+|---------|-------------------|-------------------------|------------|
+| Fácil   | Clássico          | 1                       | 6          |
+| Médio   | Dueto             | 2                       | 7          |
+| Difícil | Quarteto          | 4                       | 9          |
+
+Cada fase tem **4 pistas**, e o modo define quantas delas entram na partida:
+
+- **Fácil** usa a pista 1 → 1 palavra.
+- **Médio** usa as pistas 1 e 2 → 2 palavras.
+- **Difícil** usa as pistas 1 a 4 → 4 palavras.
+
+A dificuldade sobe ao longo das fases porque **a pista fica mais enigmática** (literal no começo, inferência nas últimas). As tentativas por modo seguem o padrão oficial e não mudam.
+
+---
+
+## 2. Decisões fechadas
+
+| Tema                    | Decisão                                                                    |
+|-------------------------|----------------------------------------------------------------------------|
+| Linguagem               | Java 21 (LTS)                                                              |
+| Framework web           | Javalin                                                                    |
+| Front-end               | Templates no servidor com Thymeleaf                                        |
+| Build                   | Maven                                                                      |
+| Banco de dados          | PostgreSQL                                                                 |
+| Identificação           | Login simples (usuário e senha)                                            |
+| IDE                     | VS Code                                                                    |
+| Git                     | Repositório novo no GitHub, criado com guia da IA                          |
+| Tema da história        | Mistério / detetive — **Corvo Alto** (ver seção 4)                         |
+| Quem escreve a história | A IA faz o rascunho das 100 fases; VXT revisa e ajusta                     |
+| Numeração das fases     | **0 a 100 (101 fases)**, com a fase 0 como tutorial                        |
+| Pistas por fase         | **4 pistas** (Fácil 1, Médio 2, Difícil 4) → ~404 palavras-resposta        |
+| Divisão em atos         | **4 atos de 25 fases** (1–25, 26–50, 51–75, 76–100)                        |
+| Tentativas              | 6 / 7 / 9 (padrão oficial)                                                 |
+| O que fica mais difícil | Pista mais enigmática ao subir de fase                                     |
+| Publicação              | Decidir depois                                                             |
+
+---
+
+## 3. Regras do jogo
+
+### 3.1 Avaliação de um chute
+
+Para cada letra do chute, o resultado é:
+
+- **Verde (certa):** a letra existe na palavra e está na posição certa.
+- **Amarela (presente):** a letra existe na palavra, mas em outra posição.
+- **Cinza (ausente):** a letra não existe na palavra, ou já foi totalmente "usada" por outras letras do chute.
+
+**Regra das letras repetidas (obrigatória desde o início).** O algoritmo precisa de duas passadas:
+
+1. Primeira passada: marca todas as verdes e conta as letras da resposta que **sobraram** (as que não foram casadas por verde).
+2. Segunda passada: para cada letra ainda não marcada, se houver sobra dessa letra na resposta, marca amarela e consome uma sobra; senão, cinza.
+
+Exemplo: resposta `AMIGO`, chute `AAAAA`. Só a primeira letra fica verde; as outras quatro ficam cinza (a resposta só tem um A).
+
+### 3.2 Acentos e cedilha
+
+- O jogador digita sem acento (a tecla `ç` conta como `c`).
+- A comparação é feita com as letras normalizadas (sem acento, maiúsculas).
+- Quando a letra é acertada, a tela mostra a forma acentuada original da resposta.
+
+### 3.3 Modos com várias palavras
+
+- No Dueto e no Quarteto, o mesmo chute vale para todas as palavras ao mesmo tempo, e cada palavra tem seu próprio tabuleiro de cores.
+- Uma palavra resolvida fica travada; o jogo continua até resolver todas ou acabarem as tentativas.
+- Vitória: todas as palavras descobertas dentro do limite de tentativas.
+
+### 3.4 Desbloqueio
+
+- Em cada fase, o Médio só libera depois de vencer o Fácil, e o Difícil só depois de vencer o Médio.
+- A fase 0 (tutorial) provavelmente deve liberar os três modos direto, sem exigir sequência.
+- Ainda a decidir: se a fase seguinte libera ao vencer o Fácil ou só ao completar os três modos (ver seção 9).
+
+### 3.5 Validação de chutes
+
+- Um arquivo de dicionário pt-BR em `src/main/resources`, carregado em memória como conjunto de palavras normalizadas, usado só para validar se o chute é uma palavra aceita.
+- As palavras-resposta das fases ficam no banco, ligadas às pistas.
+- Toda palavra-resposta precisa: ter 5 letras, existir no dicionário e não ter acento na forma digitada.
+- Ideia para a etapa 9: um teste automatizado que valida as 404 palavras-resposta (5 letras, sem acento, presentes no dicionário) antes de carregar no banco.
+
+---
+
+## 4. A história — CORVO ALTO
+
+### 4.1 Ficha
+
+- **Onde:** Corvo Alto, 9 mil habitantes, interior de Minas. Serra, neblina de manhã, açude da serraria, uma rádio AM que só toca modão e recado de falecimento.
+- **Quando:** 2026. O crime foi em 2004. Vinte e dois anos de silêncio.
+- **Tom:** mistério de cidade pequena. Neblina, café ruim, gente educada que muda de assunto. O horror é burocrático — um inquérito mal digitado.
+- **Pergunta do jogo:** quem escreveu a palavra que condenou Damião Ferraz?
+- **Como o jogo conta:** o jogador preenche o **dossiê** de Nara. Cada fase é uma página do caderno — trecho de narrativa + pistas. A palavra descoberta é peça de evidência.
+- **Fase 0 (tutorial):** o caderno de campo de Nara, ensinando as cores e as letras repetidas dentro da ficção.
+
+### 4.2 Elenco
+
+| Personagem | Papel |
+|---|---|
+| **Nara Vidal**, 41 | Detetive particular, ex-perita da Polícia Civil de BH. Saiu da corporação depois de arrancar uma confissão falsa de um homem inocente. Corvo Alto é a mesma ferida com outro nome. |
+| **Tereza Ferraz**, 34 | Filha de Damião. Professora em Contagem. Contrata Nara. Recebe as cartas anônimas. |
+| **Damião Ferraz**, 38→53 | Jardineiro. Negro, analfabeto funcional. Confessou em três dias sem advogado. Morreu na prisão em 2019, de tuberculose. |
+| **Otávio Meireles**, 54 | Vereador, dono da Serraria Meireles e do açude. Morto em 2004. Guardava um livro-caixa com o nome de meio município. |
+| **Rafael Meireles**, 19→41 | Filho de Otávio. Hoje prefeito. Assina o projeto da engarrafadora. Aliado até a verdade encostar no dinheiro da família. |
+| **Lúcia Meireles**, 78 | Viúva de Otávio. Sabe da lista e do caso extraconjugal. Bebe. Fala em enigma. |
+| **Aristides Bento**, 74 | Delegado em 2004, hoje presidente do Instituto Histórico. O homem mais respeitado da cidade. **O assassino.** |
+| **Dona Cida** (Maria Aparecida), 80 | Escrivã que datilografou o inquérito falso. Guardou o carbono. Está morrendo. **Autora das cartas.** |
+| **Zé Wilson**, 62 | Locutor da Rádio Voz de Corvo Alto. Arquivo de fitas desde 1988. Fofoqueiro e, por isso, o melhor arquivo vivo da cidade. |
+| **Dr. Hélio Prates**, 79 | Legista aposentado. Assinou o laudo de "afogamento". Sabe que era mentira. |
+
+### 4.3 A solução do caso (spoiler)
+
+Em 2004, Otávio Meireles administrava um desvio de verbas da prefeitura e cobrava pedágio de silêncio de quem participava — médico, padre, professor, o próprio delegado. Tudo num **livro-caixa** escondido. Cansado, decidiu entregar tudo à Polícia Federal e à rádio de BH.
+
+Aristides Bento, que levava a maior parte, o matou no açude com um golpe na nuca e afundou o corpo. Como investigava o próprio crime, precisava de um culpado rápido. **Escreveu à máquina, num bilhete, uma única palavra: CULPA.** Sem nome, sem assinatura, sem sentido — uma palavra que não acusa ninguém e por isso acusa qualquer um. O primeiro homem pobre e sem advogado que a cidade ofereceu foi Damião.
+
+Damião assinou a confissão que Dona Cida datilografou, depois de três dias sem comer direito, com a promessa de voltar pra casa no fim de semana.
+
+**As cartas de 2026:** Dona Cida, na mesma máquina, querendo morrer com a consciência em ordem. Ela não entrega o nome — devolve a palavra. E a palavra, na cidade certa, é uma chave.
+
+**Por que agora:** o projeto da engarrafadora vai represar o açude. Rafael precisa que o caso siga fechado e que o pai siga sendo a vítima. Aristides precisa que o caso siga fechado e que ele siga sendo o herói.
+
+**Última palavra do jogo: CULPA** — a mesma do bilhete, digitada pelo jogador na fase 100 depois de escondida desde a fase 1.
+
+### 4.4 Batida das fases (20 blocos de 5)
+
+**Ato I — A carta (1–25)**
+
+| Fases | Bloco | O que acontece |
+|---|---|---|
+| 1–5 | A cliente | Tereza chega em BH com sete cartas datilografadas, todas com a mesma palavra coberta por fita corretiva. Nara aceita por dívida de consciência. |
+| 6–10 | Corvo Alto | Chegada. A rádio anuncia falecimento e missa. Ninguém comenta o caso. A cidade sabe quem é Nara no primeiro dia. |
+| 11–15 | O bolso do morto | Reconstrução da cena de 2004: o corpo, a posição, o bilhete riscado na pasta do inquérito. |
+| 16–20 | Damião | A confissão, os três dias, o enterro de 2019. A família conta o que ele ditava da prisão. |
+| 21–25 | A primeira testemunha | Zé Wilson e as fitas. Trecho de 2004: Otávio diz que "vai entregar tudo na sexta". Alguém arromba o quarto de Nara. |
+
+**Ato II — As testemunhas (26–50)**
+
+| Fases | Bloco | O que acontece |
+|---|---|---|
+| 26–30 | O locutor | Zé Wilson entrega as fitas em troca de ficar fora delas. A voz de Otávio, 22 anos depois. |
+| 31–35 | A viúva | Lúcia fala em terceira pessoa. Confirma a lista e o caso extraconjugal. Primeira pista de que o marido "não morreu na água". |
+| 36–40 | O prefeito | Rafael oferece dinheiro, depois terreno, depois ameaça educada. O projeto da engarrafadora aparece. |
+| 41–45 | A escrivã | Dona Cida mostra o carbono do inquérito: páginas que não batem. O "r" torto da máquina. |
+| 46–50 | O médico | Dr. Hélio: o laudo dizia afogamento, mas havia ferimento na nuca. O inquérito era ficção. |
+
+**Ato III — O arquivo morto (51–75)**
+
+| Fases | Bloco | O que acontece |
+|---|---|---|
+| 51–55 | O carbono | Comparação página a página. Duas versões da mesma noite. |
+| 56–60 | A lista | O livro-caixa: metade da cidade com nome e valor. |
+| 61–65 | O açude | A água, a represa, o contrato. O motivo de manter o caso fechado em 2026. |
+| 66–70 | A confissão | O relato de Damião ditado a outro preso. Quem prometeu o quê. |
+| 71–75 | O nome riscado | O inquérito é de Aristides do começo ao fim. Cida confessa as cartas e morre antes de terminar a frase. |
+
+**Ato IV — A palavra (76–100)**
+
+| Fases | Bloco | O que acontece |
+|---|---|---|
+| 76–80 | O cerco | A cidade se fecha. Tereza é ameaçada. O quarto de Nara é revirado de novo. |
+| 81–85 | A mão | O golpe, a hora da morte, quem estava no açude. |
+| 86–90 | Os álibis | O álibi de Aristides cai: ele estava ao vivo na rádio às 20h10, e a rádio fica a 900 metros do açude. |
+| 91–95 | A palavra | O bilhete, a máquina, a delegacia. Nara digita CULPA e entende o que ele quis dizer. |
+| 96–100 | A sentença | Confronto. A lista vem a público. Rafael cai junto. Damião é reabilitado depois de morto. Última fase: a palavra. |
+
+### 4.5 Formato de uma fase
+
+4 pistas, da mais direta (pista 1) à mais oblíqua (pista 4).
+
+**Exemplo — Fase 1, Ato I ("A cliente")**
+
+| # | Pista | Palavra |
+|---|---|---|
+| 1 | Chegou sem remetente, com selo de vinte anos e uma palavra datilografada. | CARTA |
+| 2 | O que mantém uma cidade pequena calada por duas décadas. | MEDO |
+| 3 | Lugar onde a água não devolve o que recebe. | AÇUDE |
+| 4 | O que Damião pagou sem ter feito nada. | PREÇO |
+
+---
+
+## 5. Arquitetura sugerida
+
+> Sugestão para guiar o desenho; pode e deve ser ajustada durante as etapas.
+
+### 5.1 Camadas e pacotes
+
+```
+src/main/java/.../palavraculpada
+├── App.java                 // configuração do Javalin e rotas
+├── dominio/                 // regras do jogo, sem web e sem banco
+│   ├── Resultado (enum: CERTA, PRESENTE, AUSENTE)
+│   ├── Avaliador            // algoritmo de avaliação (3.1)
+│   ├── Normalizador         // remove acentos
+│   ├── Modo (enum: FACIL, MEDIO, DIFICIL) // palavras e tentativas por modo
+│   └── Partida              // estado de uma partida com 1, 2 ou 4 palavras
+├── dados/                   // acesso ao PostgreSQL
+│   ├── UsuarioRepositorio
+│   ├── FaseRepositorio
+│   └── ProgressoRepositorio
+├── servico/                 // casos de uso (cadastro, login, jogar, desbloquear)
+└── web/                     // controllers do Javalin e preparação dos models
+src/main/resources
+├── templates/               // páginas Thymeleaf
+├── static/                  // CSS e JS
+├── db/migration/            // scripts SQL versionados
+└── palavras.txt             // dicionário para validar chutes
+```
+
+### 5.2 Modelo de dados (rascunho)
+
+- `usuarios` (id, nome_usuario único, senha_hash, criado_em)
+- `fases` (id, numero 0–100, ato, titulo, trecho_narrativa)
+- `pistas` (id, fase_id, ordem 1–4, texto_pista, palavra) — 4 por fase
+- `progresso` (usuario_id, fase_id, modo, concluido_em, tentativas_usadas), único por usuário, fase e modo
+
+Relação modo → pistas: FACIL = ordem 1; MEDIO = ordens 1–2; DIFICIL = ordens 1–4.
+
+### 5.3 Segurança básica
+
+- Senha com hash (BCrypt), nunca em texto puro.
+- Sessão no servidor para manter o login.
+- A palavra-resposta nunca vai para o navegador antes do fim da partida: a avaliação do chute acontece no servidor.
+
+### 5.4 Dependências previstas
+
+Javalin, módulo de renderização do Javalin com Thymeleaf, driver JDBC do PostgreSQL, pool de conexões (HikariCP), Flyway (migrations), biblioteca de BCrypt, SLF4J para logs e JUnit 5 para testes.
+
+---
+
+## 6. Roadmap por etapas
+
+Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atual estiver funcionando.
+
+| #  | Etapa                        | Resultado esperado |
+|----|------------------------------|--------------------|
+| 0  | Ambiente e Git               | JDK 21, Maven, VS Code com extensões Java, repositório no GitHub com primeiro commit |
+| 1  | Esqueleto web                | Projeto Maven com Javalin servindo uma página Thymeleaf |
+| 2  | Núcleo do jogo (sem web)     | `Normalizador` e `Avaliador` com testes JUnit, incluindo letras repetidas |
+| 3  | Dicionário                   | Carregar `palavras.txt` e validar chutes |
+| 4  | Modo Clássico na web         | Tela com tabuleiro, formulário de chute e feedback de cores |
+| 5  | Dueto e Quarteto             | `Partida` com 1, 2 ou 4 palavras e tentativas por modo |
+| 6  | Banco de dados               | Tabelas via migrations e repositórios (inclui instalar o PostgreSQL) |
+| 7  | Login                        | Cadastro, login com BCrypt e sessão |
+| 8  | Fases, história e desbloqueio| Mapa de fases, narrativa e regra Fácil → Médio → Difícil |
+| 9  | Conteúdo                     | As 100 fases (rascunho da IA, revisão do VXT) carregadas no banco |
+| 10 | Polimento                    | CSS, teclado virtual, animações, estatísticas |
+| 11 | Entrega de portfólio         | README, capturas de tela, deploy (se decidido) |
+
+**Ajuste feito:** a instalação do PostgreSQL saiu da etapa 0 e entrou na etapa 6, porque nada nas etapas 1–5 toca banco.
+
+**Análise de requisitos:** formalizada em `docs/requisitos.md` (histórias de usuário + critérios de aceite), no começo da etapa 1, antes do primeiro `pom.xml`. O `CONTEXTO.md` continua sendo o escopo macro; o `requisitos.md` é o que vira teste.
+
+---
+
+## 7. Como a IA deve trabalhar comigo
+
+- Falar em português do Brasil, em tom direto de colega de curso.
+- Fazer **uma pergunta por vez** quando precisar de definição.
+- Adaptar o jeito de ensinar à etapa: em algumas eu tento escrever primeiro e você revisa; em outras você mostra a estrutura; em outras você escreve e explica. Perguntar qual no início de cada etapa.
+- Explicar o conceito antes de pedir a tarefa, e dizer como testar a etapa.
+- Revisar o código que eu colar: apontar bugs, explicar o porquê e sugerir melhorias.
+- **Nunca entregar código completo.** Entregar especificação curta, esqueleto com assinaturas e `TODO`, perguntas de decisão e o teste que define "pronto". Quem escreve o código é o VXT.
+- **Exceção:** boilerplate sem valor pedagógico (`.gitignore`, `pom.xml` inicial, scripts de migration, `docker-compose`) pode ser entregue pronto, sempre marcado como "isso não é o exercício".
+- Não avançar de etapa até eu confirmar que terminei a atual.
+- Ao final de cada sessão, resumir o que foi feito e o que falta, para eu atualizar este documento.
+
+---
+
+## 8. Estado atual
+
+**Etapa atual: 0 — Ambiente e Git (em andamento).**
+
+### Ambiente (diagnosticado em 2026-12-07)
+
+| Peça | Estado |
+|---|---|
+| JDK 21 | ✅ Eclipse Adoptium 21.0.12, `JAVA_HOME` correto, `javac` 21 |
+| Maven | ✅ 3.9.16 (zip oficial, checksum conferido) em `%LOCALAPPDATA%\Programs\apache-maven-3.9.16`, `MAVEN_HOME` e PATH de usuário configurados |
+| Git | ✅ 2.55.0, com `user.name` e `user.email` já configurados |
+| VS Code | ✅ 1.149.0 + Java Pack (redhat.java, java-debug, java-test, vscode-maven) |
+| GitHub CLI (`gh`) | ❌ não instalado (opcional; repo pode ser criado pela web) |
+| PostgreSQL | ⏸️ adiado para a etapa 6 |
+| browse (navegador) | ✅ 0.3.1 instalado e pareado com o Brave — a IA pode abrir e ler páginas |
+
+Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program Files\Common Files\Oracle\Java\javapath\java.exe`), enquanto o `JAVA_HOME` aponta para o Adoptium. Ambos são 21, então é inofensivo; se surgir `Unsupported class file major version`, alinhar os dois.
+
+### Próximos passos da etapa 0
+
+1. ~~Instalar Maven~~ ✅ (feito: 3.9.16 via zip oficial; winget não tem Apache Maven).
+2. Configurar Git (`git config --global init.defaultBranch main`), `git init`, `.gitignore` de Java e primeiro commit.
+3. Criar o repositório no GitHub e conectar o `origin`.
+4. ~~Salvar a história como `docs/historia.md`~~ ✅ (feito).
+
+---
+
+## 9. Decisões em aberto
+
+1. **Avanço de fase:** a próxima fase libera ao vencer o Fácil ou só ao completar os três modos? (antes da etapa 8)
+2. **Origem do dicionário:** qual arquivo de palavras pt-BR de 5 letras usar para validar chutes. (antes da etapa 3)
+3. **Publicação:** servidor caseiro, nuvem ou apenas local. (antes da etapa 11)
+4. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
+5. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
+
+**Já resolvidas:** numeração das fases (0–100), pistas por fase (4), divisão em atos (4 × 25).

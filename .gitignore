@@ -1,0 +1,39 @@
+# Saída de build (o Maven recria isso a cada `mvn package`)
+target/
+build/
+out/
+bin/
+*.class
+
+# IDE — configuração pessoal não vai pro repo
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+*.code-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs e dumps de JVM
+*.log
+hs_err_pid*
+replay_pid*
+
+# Segredos e configuração local (nunca commitar)
+.env
+.env.*
+!.env.example
+application-local.properties
+*.local.properties
+
+# Dados locais de banco
+*.mv.db
+*.trace.db
+pgdata/
