@@ -10,15 +10,15 @@
 <main class="pagina">
 
     <header class="cabecalho">
-        <p class="etiqueta">Etapa 1 · esqueleto no ar</p>
+        <p class="etiqueta">Etapa 4 · primeira tela jogável</p>
         <h1 th:text="${titulo}">Palavra Culpada</h1>
         <p class="subtitulo" th:text="${subtitulo}">Um caso em cinco letras</p>
     </header>
 
     <section class="cartao" aria-labelledby="status">
-        <h2 id="status">Servidor de pé</h2>
+        <h2 id="status">O caso começou</h2>
         <p th:text="${mensagem}">
-            O esqueleto está no ar.
+            A primeira tela de jogo está no ar.
         </p>
         <p class="nota">
             Renderizado no servidor com <strong>Javalin</strong> e <strong>Thymeleaf</strong>.
@@ -27,7 +27,11 @@
     </section>
 
     <section class="cartao" aria-labelledby="modos">
-        <h2 id="modos">Os três modos</h2>
+        <h2 id="modos">Jogar a fase de demonstração</h2>
+        <p class="nota">
+            A fase 1 é conteúdo provisório para provar o fluxo. As 100 fases da
+            história entram na etapa 9.
+        </p>
         <div class="tabela-wrapper">
             <table>
                 <thead>
@@ -36,16 +40,19 @@
                     <th scope="col">Variante</th>
                     <th scope="col">Palavras</th>
                     <th scope="col">Tentativas</th>
-                    <th scope="col">Pistas</th>
+                    <th scope="col">Jogar</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="modo : ${modos}">
-                    <td th:text="${modo['nome']}">Fácil</td>
-                    <td th:text="${modo['variante']}">Clássico</td>
-                    <td th:text="${modo['palavras']}">1</td>
-                    <td th:text="${modo['tentativas']}">6</td>
-                    <td th:text="${modo['pistas']}">1</td>
+                    <td th:text="${modo.rotulo}">Fácil</td>
+                    <td th:text="${modo.variante}">Clássico</td>
+                    <td th:text="${modo.palavras}">1</td>
+                    <td th:text="${modo.tentativas}">6</td>
+                    <td>
+                        <a th:href="@{/fase/1/{slug}(slug=${modo.slug})}"
+                           th:text="'Jogar ' + ${modo.rotulo}">Jogar Fácil</a>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -55,9 +62,9 @@
     <section class="cartao" aria-labelledby="proximo">
         <h2 id="proximo">O que vem agora</h2>
         <ol class="lista">
-            <li>O núcleo do jogo: normalizador e avaliador de chutes, com testes.</li>
-            <li>O dicionário pt-BR que valida as palavras digitadas.</li>
-            <li>O tabuleiro do modo Clássico na web.</li>
+            <li>Dueto e Quarteto com 2 e 4 tabuleiros ao mesmo tempo.</li>
+            <li>PostgreSQL, cadastro e login para guardar o progresso.</li>
+            <li>A história completa e o mapa de fases.</li>
         </ol>
     </section>
 

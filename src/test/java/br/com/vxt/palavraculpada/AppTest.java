@@ -24,7 +24,8 @@ class AppTest {
             assertEquals(200, resposta.code(), "status inesperado para GET /");
             String html = resposta.body().string();
             assertTrue(html.contains("Palavra Culpada"), "título da página ausente");
-            assertTrue(html.contains("esqueleto no ar"), "texto vindo do model ausente");
+            assertTrue(html.contains("O caso começou"), "texto vindo do model ausente");
+            assertTrue(html.contains("/fase/1/facil"), "link da fase de demonstração ausente");
             assertFalse(html.contains("th:text"), "template não foi processado pelo Thymeleaf");
 
             var tipos = resposta.headers().get("Content-Type");

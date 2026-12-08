@@ -1,5 +1,9 @@
 package br.com.vxt.palavraculpada;
 
+import br.com.vxt.palavraculpada.jogo.Dicionario;
+import br.com.vxt.palavraculpada.jogo.Modo;
+import br.com.vxt.palavraculpada.web.JogoController;
+import br.com.vxt.palavraculpada.web.Paginas;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinThymeleaf;
@@ -8,15 +12,17 @@ import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Ponto de entrada e configuracao do Javalin.
  *
- * <p>Na etapa 1 a aplicação tem uma única rota ({@code GET /}) e serve os
- * arquivos de {@code src/main/resources/public}. As regras do jogo ainda não
- * existem: o objetivo é provar que Maven, Javalin e Thymeleaf conversam.</p>
+ * <p>Na etapa 4 a aplicação já tem a primeira tela jogável: a fase de
+ * demonstração no modo Clássico. As regras ficam no pacote {@code jogo}; as
+ * rotas do jogo ficam em {@code web.JogoController}; o estado das partidas vive
+ * na sessão do servidor, sem banco.</p>
  */
 public final class App {
 
@@ -36,6 +42,8 @@ public final class App {
      * os testes chamam {@code start(0)} para usar uma porta livre.
      */
     public static Javalin createApp() {
+        JogoController jogo = new JogoController(Dicionario.doClasspath());
+
         return Javalin.create(config -> {
             config.jetty.port = porta();
 
@@ -45,18 +53,18 @@ public final class App {
             config.staticFiles.add("/public", Location.CLASSPATH);
 
             config.routes.get("/", ctx -> {
-                Map<String, Object> modelo = Map.of(
-                        "titulo", "Palavra Culpada",
-                        "subtitulo", "Um caso em cinco letras",
-                        "mensagem", "O esqueleto está no ar. O Javalin subiu, o Maven resolveu as "
-                                + "dependências e o Thymeleaf renderizou esta página no servidor.",
-                        "versao", "0.1.0",
-                        "modos", modos()
-                );
-                ctx.render("inicio", modelo);
-                // O render() do Javalin define "text/html" sem charset; o HTML é UTF-8.
-                ctx.contentType("text/html; charset=UTF-8");
+                Map<String, Object> modelo = new HashMap<>();
+                modelo.put("titulo", "Palavra Culpada");
+                modelo.put("subtitulo", "Um caso em cinco letras");
+                modelo.put("mensagem", "A primeira tela de jogo está no ar. "
+                        + "A fase de demonstração usa conteúdo provisório; a história completa "
+                        + "entra na etapa 9.");
+                modelo.put("versao", "0.1.0");
+                modelo.put("modos", List.of(Modo.values()));
+                Paginas.render(ctx, "inicio", modelo);
             });
+
+            jogo.registrar(config.routes);
         });
     }
 
@@ -76,32 +84,6 @@ public final class App {
         TemplateEngine motor = new TemplateEngine();
         motor.setTemplateResolver(resolvedor);
         return new JavalinThymeleaf(motor);
-    }
-
-    private static List<Map<String, Object>> modos() {
-        return List.of(
-                Map.<String, Object>of(
-                        "nome", "Fácil",
-                        "variante", "Clássico",
-                        "palavras", 1,
-                        "tentativas", 6,
-                        "pistas", "1"
-                ),
-                Map.<String, Object>of(
-                        "nome", "Médio",
-                        "variante", "Dueto",
-                        "palavras", 2,
-                        "tentativas", 7,
-                        "pistas", "1 e 2"
-                ),
-                Map.<String, Object>of(
-                        "nome", "Difícil",
-                        "variante", "Quarteto",
-                        "palavras", 4,
-                        "tentativas", 9,
-                        "pistas", "1 a 4"
-                )
-        );
     }
 
     /**

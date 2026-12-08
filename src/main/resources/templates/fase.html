@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|Fase ${numero} — ${titulo} · Palavra Culpada|">Fase 1 — A cliente · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-jogo">
+
+    <header class="cabecalho cabecalho-fase">
+        <p class="etiqueta" th:text="|Fase ${numero} · ${modo.rotulo} · ${modo.variante}|">
+            Fase 1 · Fácil · Clássico
+        </p>
+        <h1 th:text="${titulo}">A cliente</h1>
+        <p class="subtitulo" th:text="${narrativa}">
+            Sete da manhã. Uma mulher de casaco molhado espera na recepção.
+        </p>
+    </header>
+
+    <p class="aviso"
+       th:if="${aviso}"
+       th:classappend="${avisoErro} ? 'aviso-erro' : 'aviso-ok'"
+       th:text="${aviso}"
+       role="status">Mensagem</p>
+
+    <section class="painel-partida"
+             th:class="${#lists.size(tabuleiros) > 1} ? 'painel-partida varios-tabuleiros' : 'painel-partida'">
+
+        <article class="tabuleiro" th:each="tab : ${tabuleiros}">
+            <div class="tabuleiro-topo">
+                <p class="pista" th:text="${tab.pista}">Pista da palavra</p>
+                <span class="selo-resolvida" th:if="${tab.resolvida}">descoberta</span>
+            </div>
+
+            <div class="grade" role="group" aria-label="Tabuleiro de tentativas">
+                <div class="linha" th:each="linha : ${tab.linhas}" th:attr="data-chute=${linha.chute}">
+                    <span class="letra"
+                          th:each="celula : ${linha.celulas}"
+                          th:classappend="${celula.classe}"
+                          th:text="${celula.letra}">A</span>
+                </div>
+
+                <th:block th:if="${!tab.resolvida and tentativasRestantes > 0}">
+                    <div class="linha linha-vazia"
+                         th:each="i : ${#numbers.sequence(1, tentativasRestantes)}">
+                        <span class="letra vazia" th:each="j : ${#numbers.sequence(1, 5)}"></span>
+                    </div>
+                </th:block>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="resultado" th:if="${terminada}">
+        <h2 th:text="${vitoria} ? 'Caso encerrado' : 'Tentativas esgotadas'">Caso encerrado</h2>
+        <p th:text="${vitoria}
+                ? 'Você descobriu todas as palavras desta fase.'
+                : 'As palavras eram:'">As palavras eram:</p>
+
+        <ul class="revelacoes">
+            <li th:each="rev : ${revelacoes}">
+                <span class="revelacao-pista" th:text="${rev.pista}">Pista</span>
+                <strong class="revelacao-resposta" th:text="${rev.resposta}">RESPOSTA</strong>
+            </li>
+        </ul>
+
+        <p class="acoes">
+            <a class="botao" th:href="${novaPartidaUrl}">Jogar de novo</a>
+            <a class="botao botao-secundario" th:href="@{/}">Voltar ao início</a>
+        </p>
+    </section>
+
+    <section class="jogada" th:unless="${terminada}">
+        <form method="post" th:action="@{/partida/chute}" class="form-chute" autocomplete="off">
+            <input type="hidden" name="fase" th:value="${numero}">
+            <input type="hidden" name="modo" th:value="${modo.slug}">
+
+            <label for="palavra">Seu chute</label>
+            <div class="campo-chute">
+                <input id="palavra" name="palavra" type="text" inputmode="text" spellcheck="false"
+                       autocomplete="off" autocapitalize="characters" required placeholder="5 letras">
+                <button type="submit">Enviar</button>
+            </div>
+            <p class="tentativas"
+               th:text="|Tentativas restantes: ${tentativasRestantes} de ${limiteTentativas}|">
+                Tentativas restantes: 6 de 6
+            </p>
+        </form>
+    </section>
+
+    <footer class="rodape">
+        <a th:href="@{/}">Início</a>
+        <span th:text="|Fase ${numero} · ${modo.variante} · conteúdo provisório|">Fase 1 · Clássico</span>
+    </footer>
+
+</main>
+</body>
+</html>
