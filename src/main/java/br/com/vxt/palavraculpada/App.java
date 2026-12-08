@@ -1,5 +1,7 @@
 package br.com.vxt.palavraculpada;
 
+import br.com.vxt.palavraculpada.dados.Banco;
+import br.com.vxt.palavraculpada.dados.ConfiguracaoBanco;
 import br.com.vxt.palavraculpada.jogo.Dicionario;
 import br.com.vxt.palavraculpada.jogo.Modo;
 import br.com.vxt.palavraculpada.web.JogoController;
@@ -21,10 +23,10 @@ import java.util.Set;
 /**
  * Ponto de entrada e configuracao do Javalin.
  *
- * <p>Na etapa 4 a aplicação já tem a primeira tela jogável: a fase de
- * demonstração no modo Clássico. As regras ficam no pacote {@code jogo}; as
- * rotas do jogo ficam em {@code web.JogoController}; o estado das partidas vive
- * na sessão do servidor, sem banco.</p>
+ * <p>O {@code main} abre o pool do PostgreSQL e aplica as migrations antes de
+ * subir o servidor. As regras ficam no pacote {@code jogo}; as rotas do jogo em
+ * {@code web.JogoController}; o acesso ao banco em {@code dados}. O estado da
+ * partida ainda vive na sessão até a etapa 7.</p>
  */
 public final class App {
 
@@ -36,7 +38,15 @@ public final class App {
     }
 
     public static void main(String[] args) {
-        createApp().start();
+        Banco banco = Banco.conectar(ConfiguracaoBanco.doAmbiente());
+        banco.migrar();
+
+        Javalin app = createApp();
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            app.stop();
+            banco.close();
+        }));
+        app.start();
     }
 
     /**
