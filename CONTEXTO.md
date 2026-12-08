@@ -290,7 +290,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 4 — Modo Clássico na web (concluída).** Próxima: etapa 5 — revisar Dueto e Quarteto na tela.
+**Etapa atual: 5 — Dueto e Quarteto (concluída).** Próxima: etapa 6 — banco de dados (PostgreSQL, migrations e repositórios).
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -301,7 +301,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 | Git | ✅ 2.55.0, com `user.name` e `user.email` já configurados, repo local com 1 commit |
 | VS Code | ✅ 1.149.0 + Java Pack (redhat.java, java-debug, java-test, vscode-maven) |
 | GitHub CLI (`gh`) | ✅ 2.106.1 instalado em `C:\Program Files\GitHub CLI` (fora do PATH no processo atual; usar caminho completo) — **login pendente** |
-| PostgreSQL | ⏸️ adiado para a etapa 6 (decisão aprovada) |
+| PostgreSQL | ✅ 18 instalado como serviço local (`postgresql-x64-18`, em execução); Docker 29.9.2 também disponível. Schema e credenciais entram na etapa 6 |
 | browse (navegador) | ✅ 0.3.1 instalado e pareado com o Brave — a IA pode abrir e ler páginas |
 
 Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program Files\Common Files\Oracle\Java\javapath\java.exe`), enquanto o `JAVA_HOME` aponta para o Adoptium. Ambos são 21, então é inofensivo; se surgir `Unsupported class file major version`, alinhar os dois.
@@ -315,7 +315,7 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `docs/dicionario.md` | origem, filtro, limitações e licença da lista de palavras |
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
-| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D11 fechadas; pendências 1–6) |
+| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D13 fechadas; pendências 1–6) |
 
 ### Etapa 0 — concluída (2026-12-07)
 
@@ -392,6 +392,23 @@ Limitação registrada: a lista não é exaustiva e aceita formas raras. As 404 
 | Decisão | D12 registrada em `docs/decisoes.md` |
 
 Dívidas assumidas: reiniciar o servidor perde a partida em andamento; modo bloqueado (403), progresso persistido e login entram nas etapas 6–8. O layout com 2 e 4 tabuleiros já funciona, mas a etapa 5 revisa o visual e amplia os testes de integração.
+
+### Etapa 5 — concluída (2026-12-07)
+
+**Entregue:** revisão de `fase.html` e do CSS para 2 e 4 tabuleiros, linha de progresso, índice e selo por tabuleiro, 10 testes novos e a correção do `;jsessionid` na primeira visita.
+
+| Item | Estado |
+|---|---|
+| Layout | Dueto e Quarteto em 2 colunas no desktop, 1 coluna abaixo de 640 px; sem rolagem horizontal (medido a 912, 760, 600 e 400 px) |
+| Por tabuleiro | Índice "Palavra n de N", pista, `aria-label`, selo "descoberta" e destaque verde quando resolvido |
+| Progresso | "x de N palavras descobertas" acima do painel, só com mais de um tabuleiro |
+| Linhas vazias | Calculadas por tabuleiro (`limite − linhas jogadas`) |
+| Formulário | `maxlength=5`; sem `autofocus` (ele rolava a página para o fim e escondia os tabuleiros) |
+| Bug corrigido | Jetty reescrevia o CSS como `/css/estilo.css;jsessionid=...` → 404 e página sem estilo; sessão agora é só por cookie (D13) |
+| Testes | 90 no total (80 + 10 novos), `BUILD SUCCESS` |
+| Verificação no navegador | chute `PEDRA` no Difícil: 4 linhas, cores certas, contador 8/9, sem `jsessionid`, sem rolagem horizontal |
+
+Dívidas assumidas: as mesmas da etapa 4 — reiniciar o servidor perde a partida; sem login e sem banco até as etapas 6–7.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 4 (primeira tela de jogo) concluída. Dá para abrir a fase de demonstração, enviar chutes, ver as cores e o resultado nos três modos. O conteúdo da história e o banco entram nas próximas etapas.
+**Status:** etapa 5 (Dueto e Quarteto na tela) concluída. Dueto e Quarteto já têm layout próprio (2 colunas no desktop, empilhado no celular), com progresso por partida e tabuleiro congelado ao acertar. O banco de dados entra na etapa 6.
 
 ## O jogo
 

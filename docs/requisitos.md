@@ -407,3 +407,20 @@ Uma etapa só fecha quando:
 - [x] O commit `feat:` da etapa está no GitHub.
 
 **Dívidas assumidas:** sem banco e sem login, reiniciar o servidor perde as partidas; o modo bloqueado (403) e o progresso persistido entram nas etapas 6–8; o conteúdo da fase 1 é provisório e a identidade visual é a da etapa 1.
+
+---
+
+## 14. Critérios de aceite da etapa 5 — Dueto e Quarteto na tela
+
+- [x] Médio mostra 2 tabuleiros com as pistas 1–2; Difícil mostra 4 com as pistas 1–4.
+- [x] Cada tabuleiro tem índice ("Palavra n de N"), pista, `aria-label` próprio e selo "descoberta" quando resolvido.
+- [x] Com mais de um tabuleiro, uma linha de progresso mostra "x de N palavras descobertas".
+- [x] Dueto e Quarteto ficam em 2 colunas no desktop e empilham em 1 coluna abaixo de 640 px, sem rolagem horizontal.
+- [x] O número de linhas vazias é calculado por tabuleiro (`limite − linhas jogadas`), não pelo contador global.
+- [x] Tabuleiro resolvido ganha destaque e não recebe linhas novas; os outros continuam recebendo cada chute.
+- [x] Vitória no Médio (2 palavras) e no Difícil (4 palavras) encerra e revela as respostas acentuadas.
+- [x] Derrota no Difícil revela as quatro respostas.
+- [x] `?nova=1` no Médio não reinicia a partida do Difícil.
+- [x] A primeira visita não reescreve URLs com `;jsessionid`; o CSS carrega (bug corrigido nesta etapa, decisão D13).
+- [x] `mvn test` passa com 90 testes.
+- [x] O commit `feat:` da etapa está no GitHub.

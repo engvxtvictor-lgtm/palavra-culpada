@@ -77,6 +77,17 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O controller devolve **409** para chute em partida encerrada e **404** para fase/modo inexistente ou partida ausente.
   - `Partida.getRevelacoes()` devolve lista vazia enquanto a partida não terminou; é a trava contra vazamento no HTML.
 
+### D13 — Sessão só por cookie (URL rewriting desligado)
+
+- **Data:** 2026-12-07
+- **Decisão:** fixar `SessionTrackingMode.COOKIE` no `SessionHandler` do Jetty, dentro de `App.createApp()`. O JSESSIONID viaja apenas no cookie, nunca na URL.
+- **Alternativa descartada:** escrever `href="/css/estilo.css"` na mão e deixar os outros links como estão. O problema voltaria em qualquer `@{...}` novo, inclusive no `action` do formulário.
+- **Motivo:** na primeira visita o navegador ainda não tem o cookie; o Jetty então reescreve as URLs com `;jsessionid=...`. O Javalin não reconhece matriz de parâmetros nas rotas, então `/css/estilo.css;jsessionid=...` dava **404** (página sem estilo) e o POST do formulário também falharia. Só aparecia no navegador: os testes HTTP mandavam cookie ou não seguiam o link.
+- **Consequências:**
+  - Navegador sem cookie não mantém a partida — aceitável para um jogo web.
+  - O link do CSS e o `action` do formulário saem limpos; `AppTest.linksSemJsessionid` e uma asserção em `JogoControllerTest` travam a regressão.
+  - A sessão continua no servidor (D12); mudar para cookie de sessão compartilhado é assunto da publicação (pendência nº 2).
+
 ---
 
 ## Pendentes
