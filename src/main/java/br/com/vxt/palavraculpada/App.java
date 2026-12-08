@@ -7,6 +7,7 @@ import br.com.vxt.palavraculpada.web.Paginas;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinThymeleaf;
+import jakarta.servlet.SessionTrackingMode;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
@@ -15,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Ponto de entrada e configuracao do Javalin.
@@ -46,6 +48,12 @@ public final class App {
 
         return Javalin.create(config -> {
             config.jetty.port = porta();
+
+            // Sessão só por cookie. Sem isso o Jetty reescreve URLs com
+            // ";jsessionid=..." na primeira visita, e o link do CSS vira 404.
+            config.jetty.modifyServletContextHandler(handler ->
+                    handler.getSessionHandler()
+                            .setSessionTrackingModes(Set.of(SessionTrackingMode.COOKIE)));
 
             config.fileRenderer(thymeleaf());
 

@@ -25,16 +25,31 @@
        th:text="${aviso}"
        role="status">Mensagem</p>
 
-    <section class="painel-partida"
-             th:class="${#lists.size(tabuleiros) > 1} ? 'painel-partida varios-tabuleiros' : 'painel-partida'">
+    <p class="progresso-tabuleiros" th:if="${variosTabuleiros}" role="status"
+       th:text="|${resolvidas} de ${totalPalavras} palavras descobertas|">
+        1 de 4 palavras descobertas
+    </p>
 
-        <article class="tabuleiro" th:each="tab : ${tabuleiros}">
+    <section class="painel-partida"
+             th:classappend="${totalPalavras == 2} ? ' varios-tabuleiros dois-tabuleiros'
+                              : (${totalPalavras == 4} ? ' varios-tabuleiros quatro-tabuleiros' : '')">
+
+        <article class="tabuleiro"
+                 th:each="tab, iter : ${tabuleiros}"
+                 th:classappend="${tab.resolvida} ? ' tabuleiro-resolvido' : ''">
+
             <div class="tabuleiro-topo">
-                <p class="pista" th:text="${tab.pista}">Pista da palavra</p>
+                <div class="tabuleiro-texto">
+                    <p class="tabuleiro-indice"
+                       th:if="${variosTabuleiros}"
+                       th:text="|Palavra ${iter.index + 1} de ${totalPalavras}|">Palavra 1 de 4</p>
+                    <p class="pista" th:text="${tab.pista}">Pista da palavra</p>
+                </div>
                 <span class="selo-resolvida" th:if="${tab.resolvida}">descoberta</span>
             </div>
 
-            <div class="grade" role="group" aria-label="Tabuleiro de tentativas">
+            <div class="grade" role="group"
+                 th:attr="aria-label=|Tabuleiro ${iter.index + 1} de ${totalPalavras}: ${tab.pista}|">
                 <div class="linha" th:each="linha : ${tab.linhas}" th:attr="data-chute=${linha.chute}">
                     <span class="letra"
                           th:each="celula : ${linha.celulas}"
@@ -42,9 +57,10 @@
                           th:text="${celula.letra}">A</span>
                 </div>
 
-                <th:block th:if="${!tab.resolvida and tentativasRestantes > 0}">
+                <th:block th:if="${!tab.resolvida and tentativasRestantes > 0}"
+                          th:with="vazias=${limiteTentativas - #lists.size(tab.linhas)}">
                     <div class="linha linha-vazia"
-                         th:each="i : ${#numbers.sequence(1, tentativasRestantes)}">
+                         th:each="i : ${#numbers.sequence(1, vazias)}">
                         <span class="letra vazia" th:each="j : ${#numbers.sequence(1, 5)}"></span>
                     </div>
                 </th:block>
@@ -80,7 +96,8 @@
             <label for="palavra">Seu chute</label>
             <div class="campo-chute">
                 <input id="palavra" name="palavra" type="text" inputmode="text" spellcheck="false"
-                       autocomplete="off" autocapitalize="characters" required placeholder="5 letras">
+                       autocomplete="off" autocapitalize="characters" maxlength="5"
+                       required placeholder="5 letras">
                 <button type="submit">Enviar</button>
             </div>
             <p class="tentativas"

@@ -36,6 +36,18 @@ class AppTest {
     }
 
     @Test
+    @DisplayName("GET / não reescreve o link do CSS com jsessionid")
+    void linksSemJsessionid() {
+        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+            String html = cliente.get("/").body().string();
+
+            assertFalse(html.contains("jsessionid"),
+                    "o Jetty reescreveu a URL e o CSS vira 404 na primeira visita");
+            assertTrue(html.contains("href=\"/css/estilo.css\""), "link do CSS inesperado");
+        });
+    }
+
+    @Test
     @DisplayName("GET /css/estilo.css serve o arquivo estático")
     void cssEstatico() {
         JavalinTest.test(App.createApp(), (servidor, cliente) -> {

@@ -104,6 +104,23 @@ class PartidaTest {
     }
 
     @Test
+    @DisplayName("no Médio, acertar as duas palavras encerra em vitória")
+    void vitoriaNoMedio() {
+        Partida partida = Partida.iniciar(FASE_1, Modo.MEDIO);
+
+        assertFalse(assertInstanceOf(ResultadoChute.Aceito.class,
+                partida.jogar("CARTA", DICIONARIO)).vitoria());
+        ResultadoChute.Aceito segunda = assertInstanceOf(ResultadoChute.Aceito.class,
+                partida.jogar("PAVOR", DICIONARIO));
+
+        assertTrue(segunda.vitoria());
+        assertTrue(partida.isVitoria());
+        assertEquals(2, partida.getTentativasUsadas());
+        assertEquals(2, partida.getRevelacoes().size());
+        assertEquals("PAVOR", partida.getRevelacoes().get(1).resposta());
+    }
+
+    @Test
     @DisplayName("no Difícil, acertar uma palavra não encerra a partida")
     void dificilResolveUmTabuleiroPorVez() {
         Partida partida = Partida.iniciar(FASE_1, Modo.DIFICIL);

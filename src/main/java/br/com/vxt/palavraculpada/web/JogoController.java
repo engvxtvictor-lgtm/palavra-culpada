@@ -7,6 +7,7 @@ import br.com.vxt.palavraculpada.jogo.Modo;
 import br.com.vxt.palavraculpada.jogo.Partida;
 import br.com.vxt.palavraculpada.jogo.Pista;
 import br.com.vxt.palavraculpada.jogo.ResultadoChute;
+import br.com.vxt.palavraculpada.jogo.Tabuleiro;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.ConflictResponse;
 import io.javalin.http.Context;
@@ -67,6 +68,9 @@ public final class JogoController {
         modelo.put("narrativa", fase.narrativa());
         modelo.put("modo", modo);
         modelo.put("tabuleiros", partida.getTabuleiros());
+        modelo.put("totalPalavras", partida.getTabuleiros().size());
+        modelo.put("resolvidas", resolvidas(partida));
+        modelo.put("variosTabuleiros", partida.getTabuleiros().size() > 1);
         modelo.put("tentativasUsadas", partida.getTentativasUsadas());
         modelo.put("tentativasRestantes", partida.getTentativasRestantes());
         modelo.put("limiteTentativas", partida.getLimiteTentativas());
@@ -116,6 +120,11 @@ public final class JogoController {
         }
 
         ctx.redirect("/fase/" + numero + "/" + modo.getSlug(), HttpStatus.SEE_OTHER);
+    }
+
+    /** Quantos tabuleiros já foram descobertos nesta partida. */
+    private static long resolvidas(Partida partida) {
+        return partida.getTabuleiros().stream().filter(Tabuleiro::isResolvida).count();
     }
 
     private int numeroDaRota(Context ctx) {
