@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 6 (banco de dados) concluída. O PostgreSQL está conectado, as migrations criam o esquema e os repositórios de usuário, fase e progresso já têm testes de integração. O login entra na etapa 7.
+**Status:** etapa 7 (login e sessão) concluída. Cadastro, login com BCrypt custo 12, logout, CSRF e cookie `HttpOnly`/`SameSite=Lax` estão no ar, com 131 testes verdes. O mapa de fases e o progresso persistido entram na etapa 8.
 
 ## O jogo
 
@@ -41,6 +41,7 @@ O primeiro `A` é verde e "gasta" a única ocorrência de `A` na resposta; por i
 - Thymeleaf para os templates no servidor
 - Maven
 - PostgreSQL + Flyway (migrations)
+- BCrypt (`at.favre.lib:bcrypt`) para as senhas
 - JUnit 5
 - VS Code
 
@@ -75,34 +76,47 @@ A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
 Com o servidor no ar, abra:
 
 - `http://localhost:7070/` — página inicial com os links dos três modos;
+- `http://localhost:7070/cadastro` — criar conta;
+- `http://localhost:7070/login` — entrar;
+- `http://localhost:7070/conta` — área do jogador logado (rota protegida);
 - `http://localhost:7070/fase/1/facil` — fase 1 de demonstração no Clássico;
 - `http://localhost:7070/fase/1/dificil` — a mesma fase no Quarteto (4 tabuleiros).
 
-A fase 1 é conteúdo provisório. As partidas ficam na memória do servidor: reiniciar perde o que estava em andamento.
+A fase 1 é conteúdo provisório. Dá para jogar como visitante; a conta guarda o acesso e, na etapa 8, passa a guardar o progresso. As partidas em andamento ficam na memória do servidor: reiniciar (ou sair da conta) perde o que estava em andamento.
 
 ### Rotas
 
 | Método | Rota | O que faz |
 |---|---|---|
 | `GET` | `/` | página inicial |
+| `GET` | `/cadastro` | formulário de criação de conta |
+| `POST` | `/cadastro` | valida, grava o hash BCrypt e autentica (303; erros → 422) |
+| `GET` | `/login` | formulário de entrada |
+| `POST` | `/login` | confere a senha, renova a sessão e volta ao destino (303; inválido → 401) |
+| `POST` | `/logout` | invalida a sessão e volta para `/login` (GET não existe) |
+| `GET` | `/conta` | área do jogador logado; sem sessão, redireciona para `/login` |
 | `GET` | `/fase/{numero}/{modo}` | abre ou retoma a partida (`modo`: `facil`, `medio`, `dificil`); `?nova=1` recomeça |
 | `POST` | `/partida/chute` | valida e avalia o chute, consome a tentativa e redireciona (303) |
 
-A resposta nunca vai para o navegador antes do fim da partida: o servidor guarda a `Partida` na sessão e só revela as palavras quando o jogo termina.
+Todo `POST` exige o campo oculto `_csrf` com o token da sessão; sem ele (ou com token de outra sessão) a resposta é **403**. A resposta nunca vai para o navegador antes do fim da partida: o servidor guarda a `Partida` na sessão e só revela as palavras quando o jogo termina.
 
 ### Estrutura
 
 ```
 src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada, pool do banco e configuração do Javalin
 src/main/java/br/com/vxt/palavraculpada/jogo/      regras do jogo (sem web, sem banco)
-src/main/java/br/com/vxt/palavraculpada/web/       rotas, sessão e renderização
+src/main/java/br/com/vxt/palavraculpada/web/       rotas, sessão, CSRF e renderização
+src/main/java/br/com/vxt/palavraculpada/servico/   cadastro, login e hash BCrypt
 src/main/java/br/com/vxt/palavraculpada/dados/     pool HikariCP, migrations e repositórios
 src/main/resources/palavras.txt                     dicionário de 5.374 palavras aceitas
 src/main/resources/db/migration/V1__tabelas_iniciais.sql  esquema inicial
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
 src/main/resources/templates/fase.html             tela da fase e tabuleiro
+src/main/resources/templates/login.html            formulário de entrada
+src/main/resources/templates/cadastro.html         formulário de criação de conta
+src/main/resources/templates/conta.html            área do jogador logado
 src/main/resources/public/css/estilo.css           estilos servidos em /css/
-src/test/java/br/com/vxt/palavraculpada/           testes de integração, domínio e banco
+src/test/java/br/com/vxt/palavraculpada/           testes de integração, domínio, serviço e banco
 ```
 
 ## Documentação

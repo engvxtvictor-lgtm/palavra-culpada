@@ -63,14 +63,14 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Nome de usuário: 3 a 20 caracteres, apenas letras, números e `_`; espaços nas pontas são removidos.
-- [ ] Nome de usuário é único sem diferenciar maiúsculas de minúsculas (`Nara` e `nara` são o mesmo usuário).
-- [ ] Senha: mínimo de 8 caracteres; confirmação precisa ser igual.
-- [ ] A senha é gravada apenas como hash BCrypt (custo ≥ 10, alvo 12), nunca em texto puro.
-- [ ] Usuário duplicado devolve erro de formulário (HTTP 4xx), não HTTP 500.
-- [ ] Em erro, o formulário volta com o nome de usuário preenchido e a senha em branco.
-- [ ] Senha nunca aparece em resposta HTTP, log ou mensagem de erro.
-- [ ] Cadastro bem-sucedido autentica o jogador e redireciona para o mapa de fases.
+- [x] Nome de usuário: 3 a 20 caracteres, apenas letras, números e `_`; espaços nas pontas são removidos.
+- [x] Nome de usuário é único sem diferenciar maiúsculas de minúsculas (`Nara` e `nara` são o mesmo usuário).
+- [x] Senha: mínimo de 8 caracteres; confirmação precisa ser igual.
+- [x] A senha é gravada apenas como hash BCrypt (custo ≥ 10, alvo 12), nunca em texto puro.
+- [x] Usuário duplicado devolve erro de formulário (HTTP 4xx), não HTTP 500.
+- [x] Em erro, o formulário volta com o nome de usuário preenchido e a senha em branco.
+- [x] Senha nunca aparece em resposta HTTP, log ou mensagem de erro.
+- [x] Cadastro bem-sucedido autentica o jogador e redireciona para o destino pedido (por enquanto `/`; o mapa de fases chega na etapa 8).
 
 ### RF-02 — Login
 
@@ -78,11 +78,11 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Credenciais corretas criam a sessão e redirecionam para o mapa de fases.
-- [ ] Credenciais incorretas devolvem a mensagem genérica "usuário ou senha inválidos" — sem revelar qual campo errou.
-- [ ] A sessão é renovada no login (novo identificador), evitando fixação de sessão.
-- [ ] O cookie de sessão é `HttpOnly` e `SameSite=Lax`.
-- [ ] Rota protegida acessada sem sessão redireciona para `/login` e volta à rota original depois do login.
+- [x] Credenciais corretas criam a sessão e redirecionam para o destino pedido.
+- [x] Credenciais incorretas devolvem a mensagem genérica "usuário ou senha inválidos" — sem revelar qual campo errou.
+- [x] A sessão é renovada no login (novo identificador), evitando fixação de sessão.
+- [x] O cookie de sessão é `HttpOnly` e `SameSite=Lax`.
+- [x] Rota protegida acessada sem sessão redireciona para `/login` e volta à rota original depois do login.
 
 ### RF-03 — Logout
 
@@ -90,9 +90,9 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] `POST /logout` invalida a sessão e redireciona para `/login`.
-- [ ] `GET /logout` não encerra sessão (evita logout por link/CSRF).
-- [ ] Depois do logout, rota protegida volta a redirecionar para `/login`.
+- [x] `POST /logout` invalida a sessão e redireciona para `/login`.
+- [x] `GET /logout` não encerra sessão (evita logout por link/CSRF).
+- [x] Depois do logout, rota protegida volta a redirecionar para `/login`.
 
 ### RF-04 — Mapa de fases
 
@@ -445,3 +445,24 @@ Uma etapa só fecha quando:
 - [x] O commit `feat:` da etapa está no GitHub.
 
 **Dívidas assumidas:** o login e o uso do banco pelas telas entram na etapa 7; a partida em andamento continua na sessão, então reiniciar o servidor ainda perde o jogo; o conteúdo das fases continua provisório até a etapa 9.
+
+---
+
+## 16. Critérios de aceite da etapa 7 — Login
+
+- [x] `GET /cadastro` e `GET /login` mostram formulários renderizados no servidor, com o campo oculto `_csrf`.
+- [x] Nome de usuário é normalizado para minúsculas, sem espaços nas pontas, e validado por `^[a-z0-9_]{3,20}$`.
+- [x] Senha exige 8 caracteres; a confirmação precisa ser igual; senhas acima de 72 bytes (limite do BCrypt) são recusadas.
+- [x] Cadastro grava apenas o hash BCrypt de custo 12; senha em texto puro não é gravada nem devolvida.
+- [x] Nome repetido (mesmo com outra caixa) devolve **422** com "já está em uso", não 500.
+- [x] Cadastro válido autentica o jogador e redireciona com **303**.
+- [x] Login válido renova o id da sessão e volta para o destino pedido; login inválido devolve **401** com mensagem genérica.
+- [x] Todo POST sem token CSRF devolve **403**; o token é renovado no login.
+- [x] O cookie de sessão é `HttpOnly` e `SameSite=Lax` (verificado pelo `Set-Cookie`).
+- [x] `GET /conta` sem sessão redireciona para `/login`; depois do login volta para `/conta`.
+- [x] `POST /logout` invalida a sessão e redireciona para `/login`; `GET /logout` devolve 404.
+- [x] O cabeçalho e o rodapé mostram "Entrar"/"Criar conta" para visitante e "Minha conta (nome)"/"Sair" para jogador logado.
+- [x] `mvn test` passa com 131 testes (108 da etapa 6 + 23 novos).
+- [x] O commit `feat:` da etapa está no GitHub.
+
+**Dívidas assumidas:** o progresso por usuário/fase/modo e o mapa de fases entram na etapa 8; as partidas em andamento continuam na sessão e o logout as descarta; a página `/conta` ainda é simples e ganha os dados de progresso na etapa 8.

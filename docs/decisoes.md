@@ -72,7 +72,7 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
 - **Alternativas descartadas:** guardar tabuleiro e respostas em campos ocultos do formulário (o jogador vê e adultera); guardar a partida em cookie (a resposta iria para o cliente); gravar no banco agora (a etapa 6 ainda não existe); renderizar o resultado direto no POST sem redirect (F5 reenvia o chute e quebra o contador).
 - **Motivo:** a resposta nunca sai do servidor antes do fim; o PRG evita reenvio ao recarregar; a chave por fase+modo permite manter partidas independentes nos três modos e retomar ao voltar para a fase.
 - **Consequências:**
-  - Reiniciar o servidor perde as partidas em andamento — aceito até as etapas 6/7, quando o progresso vai para o PostgreSQL.
+  - Reiniciar o servidor perde as partidas em andamento — aceito até a etapa 8, quando o progresso vai para o PostgreSQL.
   - Rodar mais de uma instância exigiria sessão compartilhada ou sticky session — decisão de publicação (nº 2).
   - O controller devolve **409** para chute em partida encerrada e **404** para fase/modo inexistente ou partida ausente.
   - `Partida.getRevelacoes()` devolve lista vazia enquanto a partida não terminou; é a trava contra vazamento no HTML.
@@ -97,8 +97,21 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
 - **Consequências:**
   - Uma migration aplicada não é editada; correção vira `V2`, `V3`, ...
   - Os testes de `dados` usam `palavra_culpada_teste` e são **pulados** quando o banco não está acessível — CI sem PostgreSQL continua verde, mas sem cobrir os repositórios.
-  - O login (etapa 7) ainda não usa as tabelas; a partida em andamento continua em memória até lá.
+  - O login (etapa 7) usa as tabelas `usuarios`; a partida em andamento continua em memória até o progresso persistido da etapa 8.
   - O usuário do banco não é superusuário: não cria banco nem altera o esquema fora das migrations.
+
+### D15 — Cadastro, login, sessão e CSRF
+
+- **Data:** 2026-12-08
+- **Decisão:** o cadastro e o login ficam em `servico.UsuarioServico`, que depende da interface `dados.RepositorioUsuarios` (o app usa o PostgreSQL; os testes de HTTP usam uma implementação em memória). O nome é normalizado para minúsculas e validado por `^[a-z0-9_]{3,20}$`; a senha exige 8 caracteres e no máximo 72 bytes (limite do BCrypt). O hash usa `at.favre.lib:bcrypt` **0.10.2** com custo **12**. Todo POST passa por um filtro global que exige o campo `_csrf`, um token de 32 bytes por sessão, comparado em tempo constante e renovado no login. No login a sessão é renovada com `changeSessionId()`; o cookie é `HttpOnly` e `SameSite=Lax`. Depois do login o jogador volta para a rota que tentou abrir (guardada na sessão, só caminho local). O logout é apenas `POST` e invalida a sessão.
+- **Alternativas descartadas:** guardar a senha em texto puro ou com SHA-256 (sem salt e rápido demais); validar CSRF só no formulário de login (o de chute também muda estado); usar `GET /logout` (logout por link/CSRF); deixar o usuário escolher maiúsculas (o banco já é único, normalizar evita contas "Nara" e "nara").
+- **Motivo:** BCrypt com custo 12 é o alvo do RF-01 e resiste a força bruta; o token por sessão fecha o CSRF sem JavaScript; renovar o id no login evita fixação de sessão; a interface de repositório mantém os testes de tela rápidos e independentes do banco.
+- **Consequências:**
+  - Todo formulário novo precisa do `<input type="hidden" name="_csrf" th:value="${csrf}">`; o `Paginas.render` injeta o token em todos os templates.
+  - `POST` sem token (ou com token de outra sessão) devolve **403**; token antigo depois do login também.
+  - O cadastro devolve **422** com a lista de erros; login inválido devolve **401** com mensagem genérica.
+  - O logout invalida a sessão inteira, então partidas em andamento se perdem — o progresso persistido chega na etapa 8.
+  - A página `/conta` existe para provar o fluxo; o mapa de fases entra na etapa 8.
 
 ---
 

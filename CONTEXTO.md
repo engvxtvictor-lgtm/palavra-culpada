@@ -1,7 +1,7 @@
 # Palavra Culpada — Contexto de Desenvolvimento
 
 > Documento de contexto do projeto. Coloque na raiz do repositório e cole (ou anexe) no início de cada sessão com a IA, para ela retomar de onde paramos.
-> **Última atualização:** 2026-12-07
+> **Última atualização:** 2026-12-08
 
 **Autor:** VXT (José Victor)
 **Objetivo:** projeto de portfólio / GitHub
@@ -217,14 +217,21 @@ src/main/java/.../palavraculpada
 │   ├── Tabuleiro, Linha, Partida, ResultadoChute, Revelacao
 ├── web/                     // rotas e preparação dos models
 │   ├── JogoController       // GET /fase/{numero}/{modo}, POST /partida/chute
-│   └── Paginas               // render + charset UTF-8
+│   ├── AutenticacaoController // /cadastro, /login, /logout e /conta
+│   ├── Csrf                 // token por sessão em todo POST
+│   ├── SessaoUsuario        // login, logout e destino após o login
+│   └── Paginas              // render + charset UTF-8 + dados da sessão
 ├── dados/                   // PostgreSQL: pool, migrations e repositórios
 │   ├── Banco                // HikariCP + Flyway
 │   ├── ConfiguracaoBanco    // DB_URL/DB_USUARIO/DB_SENHA
-│   ├── UsuarioRepositorio, FaseRepositorio, ProgressoRepositorio
+│   ├── Usuario, RepositorioUsuarios, UsuarioRepositorio
+│   ├── FaseRepositorio, ProgressoRepositorio
 ├── servico/                 // casos de uso: login, jogar, desbloquear (etapas 7–8)
+│   ├── UsuarioServico       // cadastro e autenticação
+│   ├── SenhaBcrypt          // hash e verificação (custo 12)
+│   └── CadastroInvalidoException
 src/main/resources
-├── templates/               // inicio.html, fase.html
+├── templates/               // inicio.html, fase.html, login.html, cadastro.html, conta.html
 ├── public/css/estilo.css    // CSS servido em /css/
 ├── db/migration/            // scripts SQL versionados (V1 na etapa 6)
 └── palavras.txt             // dicionário para validar chutes
@@ -241,8 +248,10 @@ Relação modo → pistas: FACIL = ordem 1; MEDIO = ordens 1–2; DIFICIL = orde
 
 ### 5.3 Segurança básica
 
-- Senha com hash (BCrypt), nunca em texto puro.
-- Sessão no servidor para manter o login.
+- Senha com hash BCrypt (custo 12), nunca em texto puro.
+- Sessão no servidor para manter o login, com cookie `HttpOnly` e `SameSite=Lax`.
+- Todo POST exige token CSRF da sessão; o token é renovado no login.
+- O id da sessão é trocado no login, evitando fixação.
 - A palavra-resposta nunca vai para o navegador antes do fim da partida: a avaliação do chute acontece no servidor.
 
 ### 5.4 Dependências previstas
@@ -293,7 +302,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 6 — Banco de dados (concluída).** Próxima: etapa 7 — login (cadastro, BCrypt e sessão).
+**Etapa atual: 7 — Login (concluída).** Próxima: etapa 8 — mapa de fases, narrativa e desbloqueio.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -319,7 +328,7 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
 | `docs/banco.md` | criação da role e dos bancos, variáveis, migrations, esquema e problemas comuns |
-| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D14 fechadas; pendências 1–6) |
+| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D15 fechadas; pendências 1–6) |
 
 ### Etapa 0 — concluída (2026-12-07)
 
@@ -430,6 +439,26 @@ Dívidas assumidas: as mesmas da etapa 4 — reiniciar o servidor perde a partid
 | Verificação | `mvn test` → `BUILD SUCCESS`; app sobe, aplica a migration e responde 200 em `/fase/1/facil` |
 
 Dívidas assumidas: o login e o uso do banco pelas telas entram na etapa 7; a partida em andamento continua na sessão, então reiniciar o servidor ainda perde o jogo. O conteúdo das fases continua provisório (`FasesDemo`) até a etapa 9.
+
+### Etapa 7 — concluída (2026-12-08)
+
+**Entregue:** `UsuarioServico`, `SenhaBcrypt`, `CadastroInvalidoException`, `AutenticacaoController`, `SessaoUsuario`, `Csrf`, `RepositorioUsuarios`, `NomeEmUsoException`, templates `login.html`, `cadastro.html` e `conta.html`, CSS das telas de conta e 23 testes novos.
+
+| Item | Estado |
+|---|---|
+| Dependência | `at.favre.lib:bcrypt` 0.10.2; custo de produção **12** (testes usam 4 para não pesar a suíte) |
+| Nome de usuário | `trim` + minúsculas + `^[a-z0-9_]{3,20}$`; único no banco (23505 vira `NomeEmUsoException`) |
+| Senha | mínimo 8 caracteres, máximo 72 bytes (limite do BCrypt), confirmação igual |
+| Cadastro | válido: grava o hash, autentica e redireciona com **303**; inválido: **422** com a lista de erros e nome preservado |
+| Login | válido: renova o id da sessão e volta ao destino pedido; inválido: **401** com mensagem genérica |
+| CSRF | token de 32 bytes por sessão, campo `_csrf` em todo formulário, comparação em tempo constante, renovado no login; POST sem token → **403** |
+| Sessão | cookie `HttpOnly` + `SameSite=Lax` (D15); jogar como visitante continua liberado, o progresso exige conta |
+| Logout | só `POST /logout`; invalida a sessão e volta para `/login`; `GET /logout` → 404 |
+| Telas | cabeçalho mostra Entrar/Criar conta ou Minha conta/Sair; `/conta` existe para provar o fluxo |
+| Testes | **131** no total (108 anteriores + 23 novos), `BUILD SUCCESS`; 16 classes de teste |
+| Verificação no navegador | cadastro `nara_vidal` → início logado; `/conta` → logout → `/login` → login → volta para `/conta`; chute `PEDRA` na fase 1 → 5/6 e tabuleiro atualizado; sem erro de console; `document.cookie` vazio (HttpOnly) |
+
+Dívidas assumidas: o progresso por usuário/fase/modo e o mapa de fases entram na etapa 8; as partidas em andamento continuam na sessão e o logout as descarta; `/conta` ainda não mostra progresso; a lista de scripts SQL continua na V1 (sem migration nova).
 
 ---
 
