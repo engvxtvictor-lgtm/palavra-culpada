@@ -13,7 +13,7 @@ import java.util.Optional;
  * <p>O login em si é etapa 7; aqui só existe o armazenamento. O nome é gravado
  * como veio, mas o banco só aceita minúsculas (constraint da migration V1).</p>
  */
-public final class UsuarioRepositorio {
+public final class UsuarioRepositorio implements RepositorioUsuarios {
 
     private static final String COLUNAS = "id, nome_usuario, senha_hash, criado_em";
 
@@ -39,7 +39,7 @@ public final class UsuarioRepositorio {
             }
         } catch (SQLException e) {
             if ("23505".equals(e.getSQLState())) {
-                throw new RepositorioException("já existe um usuário com o nome " + nomeUsuario, e);
+                throw new NomeEmUsoException(nomeUsuario, e);
             }
             throw new RepositorioException("não consegui criar o usuário " + nomeUsuario, e);
         }

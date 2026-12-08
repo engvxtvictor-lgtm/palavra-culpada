@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Palavra Culpada'">Entrar · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-estreita">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Acesso ao dossiê</p>
+        <h1 th:text="${titulo}">Entrar</h1>
+        <p class="subtitulo">Continue de onde parou.</p>
+    </header>
+
+    <section class="cartao" aria-labelledby="formulario">
+        <h2 id="formulario">Usuário e senha</h2>
+
+        <p class="aviso aviso-erro" th:if="${erro}" th:text="${erro}" role="alert">
+            Usuário ou senha inválidos.
+        </p>
+
+        <form method="post" th:action="@{/login}" class="form-auth">
+            <input type="hidden" name="_csrf" th:value="${csrf}">
+
+            <div class="campo">
+                <label for="nomeUsuario">Usuário</label>
+                <input id="nomeUsuario" name="nomeUsuario" type="text"
+                       th:value="${nomeUsuario}" maxlength="20"
+                       autocomplete="username" autocapitalize="none" spellcheck="false"
+                       required autofocus>
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="botao-principal">Entrar</button>
+        </form>
+
+        <p class="nota">
+            Ainda não tem conta? <a th:href="@{/cadastro}">Criar conta</a>.
+        </p>
+        <p class="nota">
+            <a th:href="@{/}">Voltar ao início</a> — dá para jogar como visitante;
+            só o progresso exige conta.
+        </p>
+    </section>
+
+    <footer class="rodape">
+        <span>Java 21 · Javalin 7 · Thymeleaf</span>
+        <a th:href="@{/}">Palavra Culpada</a>
+    </footer>
+
+</main>
+</body>
+</html>

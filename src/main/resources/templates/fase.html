@@ -90,6 +90,7 @@
 
     <section class="jogada" th:unless="${terminada}">
         <form method="post" th:action="@{/partida/chute}" class="form-chute" autocomplete="off">
+            <input type="hidden" name="_csrf" th:value="${csrf}">
             <input type="hidden" name="fase" th:value="${numero}">
             <input type="hidden" name="modo" th:value="${modo.slug}">
 
@@ -109,6 +110,8 @@
 
     <footer class="rodape">
         <a th:href="@{/}">Início</a>
+        <a th:if="${logado}" th:href="@{/conta}" th:text="|Minha conta (${usuario})|">Minha conta</a>
+        <a th:unless="${logado}" th:href="@{/login}">Entrar para guardar o progresso</a>
         <span th:text="|Fase ${numero} · ${modo.variante} · conteúdo provisório|">Fase 1 · Clássico</span>
     </footer>
 

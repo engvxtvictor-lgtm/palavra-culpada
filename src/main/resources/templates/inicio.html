@@ -10,10 +10,24 @@
 <main class="pagina">
 
     <header class="cabecalho">
-        <p class="etiqueta">Etapa 4 · primeira tela jogável</p>
+        <p class="etiqueta">Etapa 7 · contas e sessão</p>
         <h1 th:text="${titulo}">Palavra Culpada</h1>
         <p class="subtitulo" th:text="${subtitulo}">Um caso em cinco letras</p>
     </header>
+
+    <nav class="navegacao" aria-label="Conta">
+        <th:block th:if="${logado}">
+            <a th:href="@{/conta}" th:text="|Minha conta (${usuario})|">Minha conta</a>
+            <form method="post" th:action="@{/logout}" class="form-inline">
+                <input type="hidden" name="_csrf" th:value="${csrf}">
+                <button type="submit" class="link-botao">Sair</button>
+            </form>
+        </th:block>
+        <th:block th:unless="${logado}">
+            <a th:href="@{/login}">Entrar</a>
+            <a th:href="@{/cadastro}">Criar conta</a>
+        </th:block>
+    </nav>
 
     <section class="cartao" aria-labelledby="status">
         <h2 id="status">O caso começou</h2>
@@ -62,9 +76,9 @@
     <section class="cartao" aria-labelledby="proximo">
         <h2 id="proximo">O que vem agora</h2>
         <ol class="lista">
-            <li>Dueto e Quarteto com 2 e 4 tabuleiros ao mesmo tempo.</li>
-            <li>PostgreSQL, cadastro e login para guardar o progresso.</li>
-            <li>A história completa e o mapa de fases.</li>
+            <li>O mapa das 101 fases e a história completa.</li>
+            <li>Progresso salvo por conta e desbloqueio Fácil → Médio → Difícil.</li>
+            <li>Identidade visual, teclado virtual e estatísticas.</li>
         </ol>
     </section>
 

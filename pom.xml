@@ -24,6 +24,7 @@
         <hikari.version>7.1.0</hikari.version>
         <postgresql.version>42.7.15</postgresql.version>
         <flyway.version>13.13.0</flyway.version>
+        <bcrypt.version>0.10.2</bcrypt.version>
     </properties>
 
     <dependencies>
@@ -73,6 +74,13 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
             <version>${flyway.version}</version>
+        </dependency>
+
+        <!-- Senhas: BCrypt (custo 12 na aplicação) -->
+        <dependency>
+            <groupId>at.favre.lib</groupId>
+            <artifactId>bcrypt</artifactId>
+            <version>${bcrypt.version}</version>
         </dependency>
 
         <!-- Testes: JUnit 5 + cliente HTTP do Javalin -->

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Palavra Culpada'">Minha conta · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-estreita">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Dossiê do jogador</p>
+        <h1 th:text="${titulo}">Minha conta</h1>
+        <p class="subtitulo" th:text="|Logado como ${usuario}|">Logado como nara</p>
+    </header>
+
+    <section class="cartao" aria-labelledby="dados">
+        <h2 id="dados">Seu acesso</h2>
+        <dl class="dados-conta">
+            <dt>Usuário</dt>
+            <dd th:text="${usuario}">nara</dd>
+        </dl>
+        <p class="nota">
+            O progresso por fase e modo entra na etapa 8. Por enquanto a conta
+            guarda apenas o acesso; as partidas em andamento continuam na sessão.
+        </p>
+
+        <p class="acoes">
+            <a class="botao" th:href="@{/}">Voltar ao jogo</a>
+        </p>
+
+        <form method="post" th:action="@{/logout}" class="form-sair">
+            <input type="hidden" name="_csrf" th:value="${csrf}">
+            <button type="submit" class="botao-secundario">Sair da conta</button>
+        </form>
+    </section>
+
+    <footer class="rodape">
+        <span>Java 21 · Javalin 7 · Thymeleaf</span>
+        <a th:href="@{/}">Palavra Culpada</a>
+    </footer>
+
+</main>
+</body>
+</html>

@@ -23,7 +23,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("GET da fase Fácil mostra pista, tabuleiro e tentativas")
     void abreFaseFacil() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             Response resposta = cliente.get("/fase/1/facil");
 
             assertEquals(200, resposta.code());
@@ -45,7 +45,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("Fácil não recebe as pistas 2 a 4")
     void facilSoMostraPistaUm() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             String html = cliente.get("/fase/1/facil").body().string();
 
             assertFalse(html.contains("cidade pequena calada"), "pista 2 vazou no Fácil");
@@ -57,7 +57,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("GET do Difícil mostra quatro pistas e nove tentativas sem vazar respostas")
     void abreFaseDificilSemVazarRespostas() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             Response resposta = cliente.get("/fase/1/dificil");
             assertEquals(200, resposta.code());
 
@@ -78,7 +78,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("fase ou modo inexistente devolve 404")
     void rotaInvalida() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             assertEquals(404, cliente.get("/fase/99/facil").code());
             assertEquals(404, cliente.get("/fase/abc/facil").code());
             assertEquals(404, cliente.get("/fase/1/impossivel").code());
@@ -89,7 +89,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("chute válido errado consome tentativa e aparece com cores")
     void chuteValidoConsomeTentativa() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             assertEquals(303, chutar(cliente, "facil", "PEDRA").code());
 
@@ -105,7 +105,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("chute inválido não consome tentativa e mostra o motivo")
     void chuteInvalidoNaoConsome() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             assertEquals(303, chutar(cliente, "facil", "AMIG").code());
             String html = cliente.get("/fase/1/facil").body().string();
@@ -127,7 +127,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("acertar revela a resposta e encerra a partida")
     void vitoriaRevelaResposta() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             assertEquals(303, chutar(cliente, "facil", "CARTA").code());
 
@@ -141,7 +141,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("POST depois do fim devolve 409")
     void postDepoisDoFim() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             assertEquals(303, chutar(cliente, "facil", "CARTA").code());
             cliente.get("/fase/1/facil");
@@ -153,7 +153,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("?nova=1 começa outra partida depois do fim")
     void novaPartidaDepoisDoFim() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             chutar(cliente, "facil", "CARTA");
             assertTrue(cliente.get("/fase/1/facil").body().string().contains("Caso encerrado"));
@@ -168,7 +168,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("partidas de modos diferentes não compartilham tentativas")
     void modosTemEstadoIndependente() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             chutar(cliente, "facil", "PEDRA");
 
@@ -184,7 +184,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("derrota revela as respostas")
     void derrotaRevelaRespostas() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/facil");
             for (String chute : List.of("PEDRA", "LIVRO", "TEMPO", "NOITE", "BANHO", "MUITO")) {
                 assertEquals(303, chutar(cliente, "facil", chute).code());
@@ -199,14 +199,14 @@ class JogoControllerTest {
     @Test
     @DisplayName("POST sem partida aberta devolve 404")
     void postSemPartida() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) ->
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) ->
                 assertEquals(404, chutar(cliente, "facil", "PEDRA").code()));
     }
 
     @Test
     @DisplayName("Médio mostra dois tabuleiros, duas pistas e sete tentativas")
     void medioMostraDoisTabuleiros() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             Response resposta = cliente.get("/fase/1/medio");
             assertEquals(200, resposta.code());
 
@@ -227,7 +227,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("Difícil mostra quatro tabuleiros, quatro pistas e nove tentativas")
     void dificilMostraQuatroTabuleiros() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             String html = cliente.get("/fase/1/dificil").body().string();
 
             assertTrue(html.contains("Chegou sem remetente"));
@@ -245,7 +245,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("no Difícil, um chute escreve nos quatro tabuleiros")
     void chuteNoDificilEscreveNosQuatro() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/dificil");
             assertEquals(303, chutar(cliente, "dificil", "PEDRA").code());
 
@@ -259,7 +259,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("palavra descoberta congela o tabuleiro e os outros seguem")
     void tabuleiroResolvidoFicaCongelado() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/dificil");
             assertEquals(303, chutar(cliente, "dificil", "CARTA").code());
 
@@ -282,7 +282,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("acertar as duas palavras do Médio encerra a partida")
     void vitoriaNoMedio() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/medio");
             assertEquals(303, chutar(cliente, "medio", "CARTA").code());
             assertTrue(cliente.get("/fase/1/medio").body().string()
@@ -302,7 +302,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("acertar as quatro palavras do Difícil revela as respostas acentuadas")
     void vitoriaNoDificil() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/dificil");
             for (String chute : List.of("CARTA", "PAVOR", "ACUDE", "PRECO")) {
                 assertEquals(303, chutar(cliente, "dificil", chute).code());
@@ -321,7 +321,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("esgotar as nove tentativas no Difícil dá derrota com quatro respostas")
     void derrotaNoDificil() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/dificil");
             for (String chute : List.of("PEDRA", "LIVRO", "TEMPO", "NOITE", "BANHO",
                     "MUITO", "FESTA", "PORTA", "TERRA")) {
@@ -342,7 +342,7 @@ class JogoControllerTest {
     @Test
     @DisplayName("?nova=1 reinicia só o modo pedido")
     void novaPartidaNaoAfetaOutroModo() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             cliente.get("/fase/1/medio");
             cliente.get("/fase/1/dificil");
             chutar(cliente, "medio", "PEDRA");
@@ -372,6 +372,7 @@ class JogoControllerTest {
 
     private static Response chutar(HttpClient cliente, String modo, String palavra) {
         FormBody corpo = new FormBody.Builder()
+                .add("_csrf", AplicacaoDeTeste.tokenCsrf(cliente))
                 .add("fase", "1")
                 .add("modo", modo)
                 .add("palavra", palavra)

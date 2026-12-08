@@ -18,7 +18,7 @@ class AppTest {
     @Test
     @DisplayName("GET / devolve a página inicial renderizada pelo Thymeleaf")
     void raizRenderizaTemplate() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             var resposta = cliente.get("/");
 
             assertEquals(200, resposta.code(), "status inesperado para GET /");
@@ -38,7 +38,7 @@ class AppTest {
     @Test
     @DisplayName("GET / não reescreve o link do CSS com jsessionid")
     void linksSemJsessionid() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             String html = cliente.get("/").body().string();
 
             assertFalse(html.contains("jsessionid"),
@@ -50,7 +50,7 @@ class AppTest {
     @Test
     @DisplayName("GET /css/estilo.css serve o arquivo estático")
     void cssEstatico() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) -> {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
             var resposta = cliente.get("/css/estilo.css");
 
             assertEquals(200, resposta.code(), "status inesperado para o CSS");
@@ -61,7 +61,7 @@ class AppTest {
     @Test
     @DisplayName("Rota inexistente devolve 404")
     void rotaInexistente() {
-        JavalinTest.test(App.createApp(), (servidor, cliente) ->
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) ->
                 assertEquals(404, cliente.get("/rota-inexistente").code())
         );
     }

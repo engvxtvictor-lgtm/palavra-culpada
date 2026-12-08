@@ -2,14 +2,20 @@ package br.com.vxt.palavraculpada;
 
 import br.com.vxt.palavraculpada.dados.Banco;
 import br.com.vxt.palavraculpada.dados.ConfiguracaoBanco;
+import br.com.vxt.palavraculpada.dados.UsuarioRepositorio;
 import br.com.vxt.palavraculpada.jogo.Dicionario;
 import br.com.vxt.palavraculpada.jogo.Modo;
+import br.com.vxt.palavraculpada.servico.SenhaBcrypt;
+import br.com.vxt.palavraculpada.servico.UsuarioServico;
+import br.com.vxt.palavraculpada.web.AutenticacaoController;
+import br.com.vxt.palavraculpada.web.Csrf;
 import br.com.vxt.palavraculpada.web.JogoController;
 import br.com.vxt.palavraculpada.web.Paginas;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinThymeleaf;
 import jakarta.servlet.SessionTrackingMode;
+import org.eclipse.jetty.http.HttpCookie;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
@@ -23,10 +29,11 @@ import java.util.Set;
 /**
  * Ponto de entrada e configuracao do Javalin.
  *
- * <p>O {@code main} abre o pool do PostgreSQL e aplica as migrations antes de
- * subir o servidor. As regras ficam no pacote {@code jogo}; as rotas do jogo em
- * {@code web.JogoController}; o acesso ao banco em {@code dados}. O estado da
- * partida ainda vive na sessão até a etapa 7.</p>
+ * <p>O {@code main} abre o pool do PostgreSQL, aplica as migrations e monta o
+ * serviço de usuários antes de subir o servidor. As regras ficam no pacote
+ * {@code jogo}; as rotas em {@code web}; o acesso ao banco em {@code dados}; o
+ * cadastro e o login em {@code servico}. O estado da partida ainda vive na
+ * sessão.</p>
  */
 public final class App {
 
@@ -41,7 +48,11 @@ public final class App {
         Banco banco = Banco.conectar(ConfiguracaoBanco.doAmbiente());
         banco.migrar();
 
-        Javalin app = createApp();
+        UsuarioServico usuarios = new UsuarioServico(
+                new UsuarioRepositorio(banco),
+                new SenhaBcrypt(SenhaBcrypt.CUSTO_PADRAO));
+
+        Javalin app = createApp(usuarios);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             app.stop();
             banco.close();
@@ -53,36 +64,43 @@ public final class App {
      * Monta a aplicação sem iniciá-la. O {@code main} chama {@code start()};
      * os testes chamam {@code start(0)} para usar uma porta livre.
      */
-    public static Javalin createApp() {
+    public static Javalin createApp(UsuarioServico usuarios) {
         JogoController jogo = new JogoController(Dicionario.doClasspath());
+        AutenticacaoController autenticacao = new AutenticacaoController(usuarios);
 
         return Javalin.create(config -> {
             config.jetty.port = porta();
 
             // Sessão só por cookie. Sem isso o Jetty reescreve URLs com
             // ";jsessionid=..." na primeira visita, e o link do CSS vira 404.
-            config.jetty.modifyServletContextHandler(handler ->
-                    handler.getSessionHandler()
-                            .setSessionTrackingModes(Set.of(SessionTrackingMode.COOKIE)));
+            // HttpOnly e SameSite=Lax reduzem roubo de sessão e CSRF (D13, D15).
+            config.jetty.modifyServletContextHandler(handler -> {
+                var sessao = handler.getSessionHandler();
+                sessao.setSessionTrackingModes(Set.of(SessionTrackingMode.COOKIE));
+                sessao.getSessionCookieConfig().setHttpOnly(true);
+                sessao.setSameSite(HttpCookie.SameSite.LAX);
+            });
 
             config.fileRenderer(thymeleaf());
 
             // /public na classpath é servido a partir da raiz: /css/estilo.css
             config.staticFiles.add("/public", Location.CLASSPATH);
 
+            config.routes.before(Csrf::validar);
+
             config.routes.get("/", ctx -> {
                 Map<String, Object> modelo = new HashMap<>();
                 modelo.put("titulo", "Palavra Culpada");
                 modelo.put("subtitulo", "Um caso em cinco letras");
-                modelo.put("mensagem", "A primeira tela de jogo está no ar. "
-                        + "A fase de demonstração usa conteúdo provisório; a história completa "
-                        + "entra na etapa 9.");
+                modelo.put("mensagem", "A fase de demonstração está aberta. "
+                        + "Jogue como visitante ou entre para guardar seu progresso quando o mapa de fases chegar.");
                 modelo.put("versao", "0.1.0");
                 modelo.put("modos", List.of(Modo.values()));
                 Paginas.render(ctx, "inicio", modelo);
             });
 
             jogo.registrar(config.routes);
+            autenticacao.registrar(config.routes);
         });
     }
 

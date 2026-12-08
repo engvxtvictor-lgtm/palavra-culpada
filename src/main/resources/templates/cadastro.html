@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Palavra Culpada'">Criar conta · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-estreita">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Acesso ao dossiê</p>
+        <h1 th:text="${titulo}">Criar conta</h1>
+        <p class="subtitulo">Para o caso não esquecer o que você já descobriu.</p>
+    </header>
+
+    <section class="cartao" aria-labelledby="formulario">
+        <h2 id="formulario">Seus dados</h2>
+
+        <ul class="erros" th:if="${erros}" role="alert">
+            <li th:each="erro : ${erros}" th:text="${erro}">Erro de cadastro.</li>
+        </ul>
+
+        <form method="post" th:action="@{/cadastro}" class="form-auth">
+            <input type="hidden" name="_csrf" th:value="${csrf}">
+
+            <div class="campo">
+                <label for="nomeUsuario">Usuário</label>
+                <input id="nomeUsuario" name="nomeUsuario" type="text"
+                       th:value="${nomeUsuario}" minlength="3" maxlength="20"
+                       pattern="[A-Za-z0-9_]{3,20}"
+                       autocomplete="username" autocapitalize="none" spellcheck="false"
+                       required autofocus>
+                <p class="dica">3 a 20 caracteres: letras, números ou _. Maiúsculas viram minúsculas.</p>
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password"
+                       minlength="8" autocomplete="new-password" required>
+                <p class="dica">Pelo menos 8 caracteres.</p>
+            </div>
+
+            <div class="campo">
+                <label for="confirmacao">Confirme a senha</label>
+                <input id="confirmacao" name="confirmacao" type="password"
+                       minlength="8" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="botao-principal">Criar conta</button>
+        </form>
+
+        <p class="nota">
+            Já tem conta? <a th:href="@{/login}">Entrar</a>.
+        </p>
+    </section>
+
+    <footer class="rodape">
+        <span>Java 21 · Javalin 7 · Thymeleaf</span>
+        <a th:href="@{/}">Palavra Culpada</a>
+    </footer>
+
+</main>
+</body>
+</html>

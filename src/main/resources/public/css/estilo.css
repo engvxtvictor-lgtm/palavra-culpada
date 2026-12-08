@@ -511,3 +511,161 @@ a:focus-visible {
         padding: 0.55rem 0.5rem;
     }
 }
+
+/* ---------- Contas e sessão (etapa 7) ---------- */
+
+.navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    justify-content: center;
+    align-items: center;
+    margin: -1.25rem 0 1.5rem;
+    font-size: 0.9rem;
+}
+
+.navegacao a {
+    text-decoration: none;
+}
+
+.form-inline {
+    display: inline;
+    margin: 0;
+}
+
+.link-botao {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--destaque);
+    font: inherit;
+    cursor: pointer;
+}
+
+.link-botao:hover,
+.link-botao:focus-visible {
+    color: var(--destaque-forte);
+    text-decoration: underline;
+}
+
+.link-botao:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.pagina-estreita {
+    width: min(480px, 100% - 2.5rem);
+}
+
+.form-auth .campo {
+    margin-bottom: 1rem;
+}
+
+.form-auth label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--texto-fraco);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.form-auth input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: #0b0e12;
+    color: var(--texto);
+    font-size: 1rem;
+}
+
+.form-auth input:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+    border-color: var(--destaque);
+}
+
+.dica {
+    margin: 0.4rem 0 0;
+    color: var(--texto-fraco);
+    font-size: 0.8rem;
+}
+
+.botao-principal {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.8rem 1.2rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--destaque);
+    color: #1a1408;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-principal:hover,
+.botao-principal:focus-visible {
+    background: var(--destaque-forte);
+}
+
+.botao-principal:focus-visible {
+    outline: 2px solid var(--destaque-forte);
+    outline-offset: 3px;
+}
+
+.erros {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem 0.8rem 2rem;
+    border: 1px solid rgba(196, 96, 96, 0.55);
+    border-radius: 10px;
+    background: rgba(196, 96, 96, 0.12);
+    color: #f2cfcf;
+    font-size: 0.92rem;
+}
+
+.erros li + li {
+    margin-top: 0.35rem;
+}
+
+.dados-conta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.dados-conta dt {
+    color: var(--texto-fraco);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dados-conta dd {
+    margin: 0;
+}
+
+.form-sair {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--borda);
+}
+
+.form-sair button {
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto);
+    font: inherit;
+    cursor: pointer;
+}
+
+.form-sair button:hover,
+.form-sair button:focus-visible {
+    border-color: var(--destaque);
+    color: var(--destaque-forte);
+}
