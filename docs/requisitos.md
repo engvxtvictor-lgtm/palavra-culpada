@@ -177,7 +177,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 - [x] Vitória exige todas as palavras resolvidas dentro do limite (7 no Médio, 9 no Difícil).
 - [x] O layout mostra um tabuleiro por palavra, identificado pela pista correspondente.
 
-> Implementado de forma genérica na etapa 4 (`Partida` recebe 1, 2 ou 4 pistas e o template itera os tabuleiros). A etapa 5 revisa o layout com 2 e 4 tabuleiros e amplia os testes de integração.
+> Implementado de forma genérica na etapa 4 (`Partida` recebe 1, 2 ou 4 pistas e o template itera os tabuleiros). A etapa 5 revisou o layout com 2 e 4 tabuleiros e ampliou os testes de integração.
 
 ### RF-10 — Desbloqueio de modos
 
@@ -209,7 +209,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Existe no máximo um registro de progresso por `(usuario_id, fase_id, modo)`.
+- [ ] Existe no máximo um registro de progresso por `(usuario_id, fase_numero, modo)`.
 - [ ] O registro guarda `concluido_em` e `tentativas_usadas`.
 - [ ] `tentativas_usadas` guarda o melhor resultado (menor número), não o último.
 - [ ] Rejogar um modo concluído pode melhorar o número, nunca piorar.
@@ -290,7 +290,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | RNF-01 | Java 21, Javalin 7, Thymeleaf no servidor, Maven, PostgreSQL, Flyway, BCrypt, JUnit 5. | `pom.xml` e `mvn -v` |
 | RNF-02 | Testes automatizados: unidade para o domínio (sem web/banco) e integração para rotas. | `mvn test` verde |
 | RNF-03 | Renderização no servidor; o jogo funciona com JavaScript desativado (o teclado virtual é melhoria progressiva). | teste com JS desligado na etapa 10 |
-| RNF-04 | Configuração por variável de ambiente (`PORT`, `DATABASE_URL`, etc.); nenhum segredo no repositório. | `.env.example` + `.gitignore` |
+| RNF-04 | Configuração por variável de ambiente (`PORT`, `DB_URL`, `DB_USUARIO`, `DB_SENHA`); nenhum segredo no repositório. | `docs/banco.md` + revisão |
 | RNF-05 | Layout responsivo de 360 px a 1440 px, sem scroll horizontal. | inspeção visual + DevTools |
 | RNF-06 | HTML semântico, foco visível, navegação por teclado, contraste AA, `lang="pt-BR"`. | inspeção + axe DevTools |
 | RNF-07 | Cookie de sessão `HttpOnly`, `SameSite=Lax`; formulários mutáveis por POST; proteção CSRF a partir da etapa 7. | revisão + testes |
@@ -324,7 +324,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | 3 | Dicionário e validação de chutes | RF-06, RN-01, RN-07 |
 | 4 | Modo Clássico na web | RF-05, RF-06, RF-07, RF-08, RF-09 (antecipado), RN-08 |
 | 5 | Dueto e Quarteto | RF-09, RN-04, RN-05 |
-| 6 | Banco, migrations e repositórios | RF-12, RF-13 (estrutura), RNF-01 |
+| 6 | Banco, migrations e repositórios | RF-12, RF-13 (estrutura), RNF-01, RNF-04 |
 | 7 | Cadastro, login e sessão | RF-01, RF-02, RF-03, RN-10, RNF-07 |
 | 8 | Mapa, narrativa e desbloqueio | RF-04, RF-10, RF-11, RF-14 |
 | 9 | 101 fases carregadas e validadas | RF-13, RF-14 |
@@ -424,3 +424,24 @@ Uma etapa só fecha quando:
 - [x] A primeira visita não reescreve URLs com `;jsessionid`; o CSS carrega (bug corrigido nesta etapa, decisão D13).
 - [x] `mvn test` passa com 90 testes.
 - [x] O commit `feat:` da etapa está no GitHub.
+
+---
+
+## 15. Critérios de aceite da etapa 6 — Banco de dados
+
+- [x] A role `palavra_culpada` e os bancos `palavra_culpada` (dev) e `palavra_culpada_teste` existem; a criação está documentada em `docs/banco.md`.
+- [x] `ConfiguracaoBanco` lê `DB_URL`, `DB_USUARIO` e `DB_SENHA`, com padrões públicos só de desenvolvimento.
+- [x] O `main` abre o pool HikariCP, aplica as migrations do Flyway e fecha o pool no shutdown.
+- [x] A migration `V1__tabelas_iniciais.sql` cria `usuarios`, `fases`, `pistas` e `progresso`; rodar de novo não aplica nada.
+- [x] O banco recusa fase fora de 0–100, ato fora de 1–4, fase 0 com ato e mais de quatro pistas por fase.
+- [x] O banco recusa resposta com mais/menos de 5 letras, resposta repetida na mesma fase e modo fora de `FACIL`/`MEDIO`/`DIFICIL`.
+- [x] O login aceita 3 a 20 caracteres (`a-z`, `0-9`, `_`) e é único.
+- [x] `UsuarioRepositorio` cria, busca por nome e por id; nome repetido vira erro em pt-BR, não 500.
+- [x] `FaseRepositorio` grava fase e quatro pistas numa transação; salvar de novo substitui as pistas sem duplicar.
+- [x] `ProgressoRepositorio` registra uma vitória por usuário/fase/modo, mantém a data da primeira e o menor número de tentativas.
+- [x] Testes de repositório usam o PostgreSQL de verdade e são pulados (não falham) quando o banco não está acessível.
+- [x] `mvn test` passa com 108 testes.
+- [x] O servidor sobe aplicando a migration e responde 200 em `/fase/1/facil`.
+- [x] O commit `feat:` da etapa está no GitHub.
+
+**Dívidas assumidas:** o login e o uso do banco pelas telas entram na etapa 7; a partida em andamento continua na sessão, então reiniciar o servidor ainda perde o jogo; o conteúdo das fases continua provisório até a etapa 9.

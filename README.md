@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 5 (Dueto e Quarteto na tela) concluída. Dueto e Quarteto já têm layout próprio (2 colunas no desktop, empilhado no celular), com progresso por partida e tabuleiro congelado ao acertar. O banco de dados entra na etapa 6.
+**Status:** etapa 6 (banco de dados) concluída. O PostgreSQL está conectado, as migrations criam o esquema e os repositórios de usuário, fase e progresso já têm testes de integração. O login entra na etapa 7.
 
 ## O jogo
 
@@ -40,7 +40,7 @@ O primeiro `A` é verde e "gasta" a única ocorrência de `A` na resposta; por i
 - Java 21 (LTS) + Javalin
 - Thymeleaf para os templates no servidor
 - Maven
-- PostgreSQL + Flyway (migrations) — a partir da etapa 6
+- PostgreSQL + Flyway (migrations)
 - JUnit 5
 - VS Code
 
@@ -50,9 +50,15 @@ O primeiro `A` é verde e "gasta" a única ocorrência de `A` na resposta; por i
 |---|---|
 | JDK | 21 (Eclipse Adoptium) |
 | Maven | 3.9.16 |
-| PostgreSQL | a partir da etapa 6 |
+| PostgreSQL | 18 (role e bancos em [`docs/banco.md`](docs/banco.md)) |
 
 Detalhes de instalação, variáveis de ambiente e as pegadinhas do PATH no Windows: [`docs/ambiente.md`](docs/ambiente.md).
+
+## Banco de dados
+
+O app espera um PostgreSQL local com a role `palavra_culpada` e os bancos `palavra_culpada` e `palavra_culpada_teste`. O SQL de criação, as variáveis (`DB_URL`, `DB_USUARIO`, `DB_SENHA`, `DB_TESTE_*`) e o esquema estão em [`docs/banco.md`](docs/banco.md).
+
+As migrations rodam sozinhas no `mvn exec:java`: o Flyway aplica o que faltar antes de o servidor abrir a porta. Os valores padrão são de desenvolvimento; em outro ambiente, configure as variáveis.
 
 ## Como rodar
 
@@ -87,14 +93,16 @@ A resposta nunca vai para o navegador antes do fim da partida: o servidor guarda
 ### Estrutura
 
 ```
-src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e configuração do Javalin
+src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada, pool do banco e configuração do Javalin
 src/main/java/br/com/vxt/palavraculpada/jogo/      regras do jogo (sem web, sem banco)
 src/main/java/br/com/vxt/palavraculpada/web/       rotas, sessão e renderização
+src/main/java/br/com/vxt/palavraculpada/dados/     pool HikariCP, migrations e repositórios
 src/main/resources/palavras.txt                     dicionário de 5.374 palavras aceitas
+src/main/resources/db/migration/V1__tabelas_iniciais.sql  esquema inicial
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
 src/main/resources/templates/fase.html             tela da fase e tabuleiro
 src/main/resources/public/css/estilo.css           estilos servidos em /css/
-src/test/java/br/com/vxt/palavraculpada/           testes de integração e de domínio
+src/test/java/br/com/vxt/palavraculpada/           testes de integração, domínio e banco
 ```
 
 ## Documentação
@@ -106,6 +114,7 @@ src/test/java/br/com/vxt/palavraculpada/           testes de integração e de d
 | [`docs/dicionario.md`](docs/dicionario.md) | origem, filtro, limitações e licença da lista de palavras |
 | [`docs/historia.md`](docs/historia.md) | bíblia da história — atenção: contém spoilers da trama inteira |
 | [`docs/ambiente.md`](docs/ambiente.md) | versões instaladas, configuração e reprodução do setup |
+| [`docs/banco.md`](docs/banco.md) | criação da role e dos bancos, variáveis, migrations, esquema e problemas comuns |
 | [`docs/decisoes.md`](docs/decisoes.md) | registro de decisões com motivo e consequência |
 
 ## Autor

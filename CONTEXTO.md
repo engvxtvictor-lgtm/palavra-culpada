@@ -218,21 +218,24 @@ src/main/java/.../palavraculpada
 ├── web/                     // rotas e preparação dos models
 │   ├── JogoController       // GET /fase/{numero}/{modo}, POST /partida/chute
 │   └── Paginas               // render + charset UTF-8
-├── dados/                   // acesso ao PostgreSQL (etapa 6)
-└── servico/                 // casos de uso: login, jogar, desbloquear (etapas 7–8)
+├── dados/                   // PostgreSQL: pool, migrations e repositórios
+│   ├── Banco                // HikariCP + Flyway
+│   ├── ConfiguracaoBanco    // DB_URL/DB_USUARIO/DB_SENHA
+│   ├── UsuarioRepositorio, FaseRepositorio, ProgressoRepositorio
+├── servico/                 // casos de uso: login, jogar, desbloquear (etapas 7–8)
 src/main/resources
 ├── templates/               // inicio.html, fase.html
 ├── public/css/estilo.css    // CSS servido em /css/
-├── db/migration/            // scripts SQL versionados (etapa 6)
+├── db/migration/            // scripts SQL versionados (V1 na etapa 6)
 └── palavras.txt             // dicionário para validar chutes
 ```
 
 ### 5.2 Modelo de dados (rascunho)
 
 - `usuarios` (id, nome_usuario único, senha_hash, criado_em)
-- `fases` (id, numero 0–100, ato, titulo, trecho_narrativa)
-- `pistas` (id, fase_id, ordem 1–4, texto_pista, palavra) — 4 por fase
-- `progresso` (usuario_id, fase_id, modo, concluido_em, tentativas_usadas), único por usuário, fase e modo
+- `fases` (numero 0–100 como PK, ato 1–4, titulo, narrativa) — fase 0 sem ato
+- `pistas` (fase_numero, ordem 1–4, texto, palavra), PK composta e resposta única por fase
+- `progresso` (usuario_id, fase_numero, modo, tentativas_usadas, concluido_em), único por usuário, fase e modo
 
 Relação modo → pistas: FACIL = ordem 1; MEDIO = ordens 1–2; DIFICIL = ordens 1–4.
 
@@ -290,7 +293,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 5 — Dueto e Quarteto (concluída).** Próxima: etapa 6 — banco de dados (PostgreSQL, migrations e repositórios).
+**Etapa atual: 6 — Banco de dados (concluída).** Próxima: etapa 7 — login (cadastro, BCrypt e sessão).
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -301,7 +304,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 | Git | ✅ 2.55.0, com `user.name` e `user.email` já configurados, repo local com 1 commit |
 | VS Code | ✅ 1.149.0 + Java Pack (redhat.java, java-debug, java-test, vscode-maven) |
 | GitHub CLI (`gh`) | ✅ 2.106.1 instalado em `C:\Program Files\GitHub CLI` (fora do PATH no processo atual; usar caminho completo) — **login pendente** |
-| PostgreSQL | ✅ 18 instalado como serviço local (`postgresql-x64-18`, em execução); Docker 29.9.2 também disponível. Schema e credenciais entram na etapa 6 |
+| PostgreSQL | ✅ 18 em execução como serviço local; role `palavra_culpada` e bancos `palavra_culpada` + `palavra_culpada_teste` criados na etapa 6. Docker 29.9.2 instalado (desligado). Guia em `docs/banco.md` |
 | browse (navegador) | ✅ 0.3.1 instalado e pareado com o Brave — a IA pode abrir e ler páginas |
 
 Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program Files\Common Files\Oracle\Java\javapath\java.exe`), enquanto o `JAVA_HOME` aponta para o Adoptium. Ambos são 21, então é inofensivo; se surgir `Unsupported class file major version`, alinhar os dois.
@@ -315,7 +318,8 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `docs/dicionario.md` | origem, filtro, limitações e licença da lista de palavras |
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
-| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D13 fechadas; pendências 1–6) |
+| `docs/banco.md` | criação da role e dos bancos, variáveis, migrations, esquema e problemas comuns |
+| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D14 fechadas; pendências 1–6) |
 
 ### Etapa 0 — concluída (2026-12-07)
 
@@ -409,6 +413,23 @@ Dívidas assumidas: reiniciar o servidor perde a partida em andamento; modo bloq
 | Verificação no navegador | chute `PEDRA` no Difícil: 4 linhas, cores certas, contador 8/9, sem `jsessionid`, sem rolagem horizontal |
 
 Dívidas assumidas: as mesmas da etapa 4 — reiniciar o servidor perde a partida; sem login e sem banco até as etapas 6–7.
+
+### Etapa 6 — concluída (2026-12-07)
+
+**Entregue:** PostgreSQL conectado, migration V1, pool HikariCP, repositórios de usuário, fase e progresso, 18 testes de banco e o guia `docs/banco.md`.
+
+| Item | Estado |
+|---|---|
+| Banco local | role `palavra_culpada` + bancos `palavra_culpada` e `palavra_culpada_teste` (UTF8, dono da role) |
+| Conexão | `ConfiguracaoBanco` lê `DB_URL`/`DB_USUARIO`/`DB_SENHA`; padrões públicos de desenvolvimento |
+| Pool | HikariCP 7.1.0, 10 conexões, aberto no `main` e fechado no shutdown hook |
+| Migrations | Flyway 13.13.0 + módulo PostgreSQL; `V1__tabelas_iniciais.sql` aplicada no banco de dev e no de teste |
+| Esquema | `usuarios`, `fases`, `pistas`, `progresso`, com `CHECK`s de fase 0–100, ato 1–4, 4 pistas, resposta única e modos válidos |
+| Repositórios | `UsuarioRepositorio`, `FaseRepositorio` (transação ao salvar fase+pistas), `ProgressoRepositorio` (mantém a melhor vitória) |
+| Testes | 108 no total (90 + 18 novos); os de banco são pulados se o PostgreSQL não estiver acessível |
+| Verificação | `mvn test` → `BUILD SUCCESS`; app sobe, aplica a migration e responde 200 em `/fase/1/facil` |
+
+Dívidas assumidas: o login e o uso do banco pelas telas entram na etapa 7; a partida em andamento continua na sessão, então reiniciar o servidor ainda perde o jogo. O conteúdo das fases continua provisório (`FasesDemo`) até a etapa 9.
 
 ---
 

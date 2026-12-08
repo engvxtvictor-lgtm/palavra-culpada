@@ -15,7 +15,7 @@ Serve para (a) reproduzir o setup em outra máquina e (b) não perder tempo desc
 | Maven | **3.9.16** | `C:\Users\josev\AppData\Local\Programs\apache-maven-3.9.16` | `mvn -v` |
 | Git | **2.55.0** | instalador oficial | `git --version` |
 | VS Code | **1.149.0** + Java Pack | `E:\Dev.Vxt\Microsoft VS Code` | `code --version` |
-| PostgreSQL | **pendente** — etapa 6 | — | — |
+| PostgreSQL | **18** (serviço local `postgresql-x64-18`) | `C:\Program Files\PostgreSQL\18` | `psql --version` e `Get-Service postgresql*` |
 
 ### Saída esperada do Maven
 
@@ -98,7 +98,7 @@ code --list-extensions | Select-String -Pattern "java|maven"
 
 | Item | Quando entra | Por quê |
 |---|---|---|
-| PostgreSQL | etapa 6 | Nada nas etapas 1–5 toca banco; instalar agora é um serviço rodando à toa |
+| PostgreSQL | **feito na etapa 6** | Serviço local na 5432; role e bancos criados conforme `docs/banco.md` |
 | GitHub CLI (`gh`) | etapa 0, se necessário | Atalho para criar repo, issues e PRs; opcional |
 | Navegador controlável pela IA (`browse`) | feito | Usado para conferir docs e testar telas a partir da etapa 4 |
 
@@ -120,8 +120,13 @@ winget install --id Git.Git -e
 winget install --id Microsoft.VisualStudioCode -e
 code --install-extension vscjava.vscode-java-pack
 
-# 5. Conferir
+# 5. PostgreSQL 18
+winget install --id PostgreSQL.PostgreSQL.18 -e
+# depois criar a role e os bancos: docs/banco.md
+
+# 6. Conferir
 java -version
 mvn -v
 git --version
+psql --version
 ```

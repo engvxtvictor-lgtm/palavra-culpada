@@ -88,6 +88,18 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O link do CSS e o `action` do formulário saem limpos; `AppTest.linksSemJsessionid` e uma asserção em `JogoControllerTest` travam a regressão.
   - A sessão continua no servidor (D12); mudar para cookie de sessão compartilhado é assunto da publicação (pendência nº 2).
 
+### D14 — Esquema versionado e acesso ao PostgreSQL
+
+- **Data:** 2026-12-07
+- **Decisão:** o app fala com o PostgreSQL por HikariCP e Flyway. O `main` abre o pool, aplica as migrations de `classpath:db/migration` e só então sobe o Javalin; o pool é fechado num shutdown hook. As credenciais vêm de `DB_URL`, `DB_USUARIO` e `DB_SENHA`, com padrões públicos de desenvolvimento (`docs/banco.md`). O esquema usa o número da fase como chave (`fases.numero`, `pistas.fase_numero`) em vez de `id` gerado. As regras invariantes do conteúdo ficam também no banco (`CHECK`: fase 0–100, ato 1–4, quatro pistas por fase, resposta de 5 letras maiúsculas, modo válido). Os repositórios traduzem `SQLException` em `RepositorioException`, sem vazar JDBC para as camadas de cima.
+- **Alternativas descartadas:** `CREATE TABLE` na mão (sem histórico e sem reprodução); H2 em memória nos testes (não exercita `CHECK`, `TIMESTAMPTZ` nem o SQL real); `id` sintético em `fases` (o número já é único e é a chave natural, inclusive na URL); guardar a senha do banco em `application.properties` (vai para o repositório).
+- **Motivo:** migrations versionadas deixam o esquema reproduzível e evoluível; validar no banco protege até contra carga manual errada; testar no PostgreSQL real pega diferenças que o H2 esconderia.
+- **Consequências:**
+  - Uma migration aplicada não é editada; correção vira `V2`, `V3`, ...
+  - Os testes de `dados` usam `palavra_culpada_teste` e são **pulados** quando o banco não está acessível — CI sem PostgreSQL continua verde, mas sem cobrir os repositórios.
+  - O login (etapa 7) ainda não usa as tabelas; a partida em andamento continua em memória até lá.
+  - O usuário do banco não é superusuário: não cria banco nem altera o esquema fora das migrations.
+
 ---
 
 ## Pendentes
