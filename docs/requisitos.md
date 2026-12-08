@@ -114,11 +114,11 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] `GET /fase/{numero}/{modo}` abre a partida ou retoma a partida em andamento daquele modo.
-- [ ] Fase inexistente devolve 404; modo inválido devolve 404.
+- [x] `GET /fase/{numero}/{modo}` abre a partida ou retoma a partida em andamento daquele modo.
+- [x] Fase inexistente devolve 404; modo inválido devolve 404.
 - [ ] Modo bloqueado devolve 403 com explicação e link para o modo anterior.
-- [ ] A página mostra: número e título da fase, trecho da narrativa, pistas do modo, tabuleiro(s) e tentativas restantes.
-- [ ] A(s) palavra(s)-resposta não aparecem no HTML, em atributos, em JSON nem em comentários.
+- [x] A página mostra: número e título da fase, trecho da narrativa, pistas do modo, tabuleiro(s) e tentativas restantes.
+- [x] A(s) palavra(s)-resposta não aparecem no HTML, em atributos, em JSON nem em comentários.
 - [ ] O estado da partida (respostas, chutes, tabuleiros, tentativas) fica no servidor, associado à sessão e ao jogador.
 
 ### RF-06 — Envio de chute
@@ -127,13 +127,13 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] `POST /partida/chute` recebe exatamente um campo `palavra`.
-- [ ] O chute é normalizado: sem acentos, `ç` vira `c`, tudo em maiúsculas.
-- [ ] Chute com tamanho diferente de 5, com caractere não alfabético ou vazio é rejeitado com mensagem e **não consome tentativa**.
-- [ ] Chute fora do dicionário é rejeitado com mensagem e **não consome tentativa**.
-- [ ] Chute válido consome exatamente 1 tentativa, mesmo que resolva mais de uma palavra.
-- [ ] O mesmo chute é avaliado contra todas as palavras ainda não resolvidas.
-- [ ] Repetir um chute já enviado é permitido (e consome tentativa, como no Termo).
+- [x] `POST /partida/chute` recebe exatamente um campo `palavra`.
+- [x] O chute é normalizado: sem acentos, `ç` vira `c`, tudo em maiúsculas.
+- [x] Chute com tamanho diferente de 5, com caractere não alfabético ou vazio é rejeitado com mensagem e **não consome tentativa**.
+- [x] Chute fora do dicionário é rejeitado com mensagem e **não consome tentativa**.
+- [x] Chute válido consome exatamente 1 tentativa, mesmo que resolva mais de uma palavra.
+- [x] O mesmo chute é avaliado contra todas as palavras ainda não resolvidas.
+- [x] Repetir um chute já enviado é permitido (e consome tentativa, como no Termo).
 
 ### RF-07 — Avaliação de cores
 
@@ -148,7 +148,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 - [x] Resposta `ARARA` com chute `AAAAA` produz `CERTA, AUSENTE, CERTA, AUSENTE, CERTA`.
 - [x] Resposta `AMIGO` com chute `MAGOA` produz `PRESENTE, PRESENTE, PRESENTE, PRESENTE, AUSENTE` (o segundo `A` do chute não tem ocorrência sobrando).
 - [x] Resposta `ABRIR` com chute `ARARA` produz `CERTA, PRESENTE, AUSENTE, PRESENTE, AUSENTE` (o `A` verde consome a ocorrência única; os outros `A` ficam cinza).
-- [ ] A avaliação acontece no servidor; o navegador recebe apenas letras e cores.
+- [x] A avaliação acontece no servidor; o navegador recebe apenas letras e cores.
 
 ### RF-08 — Vitória, derrota e revelação
 
@@ -156,13 +156,13 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Vitória quando todas as palavras da partida forem descobertas dentro do limite de tentativas.
-- [ ] Derrota quando as tentativas acabarem com pelo menos uma palavra não descoberta.
-- [ ] Ao terminar, a página revela as respostas na forma acentuada original.
-- [ ] Depois de terminada, a partida não aceita novos chutes (HTTP 409 ou página de resultado).
+- [x] Vitória quando todas as palavras da partida forem descobertas dentro do limite de tentativas.
+- [x] Derrota quando as tentativas acabarem com pelo menos uma palavra não descoberta.
+- [x] Ao terminar, a página revela as respostas na forma acentuada original.
+- [x] Depois de terminada, a partida não aceita novos chutes (HTTP 409 ou página de resultado).
 - [ ] Vitória grava/atualiza o progresso do modo e libera o próximo modo da mesma fase.
 - [ ] Derrota não libera o próximo modo.
-- [ ] Em ambos os casos o jogador pode iniciar uma nova partida no mesmo modo.
+- [x] Em ambos os casos o jogador pode iniciar uma nova partida no mesmo modo.
 
 ### RF-09 — Dueto e Quarteto
 
@@ -170,12 +170,14 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Médio usa as pistas 1 e 2; Difícil usa as pistas 1 a 4.
-- [ ] O mesmo chute vale para todas as palavras ainda não resolvidas, cada uma com seu tabuleiro.
-- [ ] Palavra resolvida fica travada: chutes seguintes não alteram o tabuleiro dela.
-- [ ] Uma palavra resolvida na tentativa *k* não encerra a partida se ainda houver outras.
-- [ ] Vitória exige todas as palavras resolvidas dentro do limite (7 no Médio, 9 no Difícil).
-- [ ] O layout mostra um tabuleiro por palavra, identificado pela pista correspondente.
+- [x] Médio usa as pistas 1 e 2; Difícil usa as pistas 1 a 4.
+- [x] O mesmo chute vale para todas as palavras ainda não resolvidas, cada uma com seu tabuleiro.
+- [x] Palavra resolvida fica travada: chutes seguintes não alteram o tabuleiro dela.
+- [x] Uma palavra resolvida na tentativa *k* não encerra a partida se ainda houver outras.
+- [x] Vitória exige todas as palavras resolvidas dentro do limite (7 no Médio, 9 no Difícil).
+- [x] O layout mostra um tabuleiro por palavra, identificado pela pista correspondente.
+
+> Implementado de forma genérica na etapa 4 (`Partida` recebe 1, 2 ou 4 pistas e o template itera os tabuleiros). A etapa 5 revisa o layout com 2 e 4 tabuleiros e amplia os testes de integração.
 
 ### RF-10 — Desbloqueio de modos
 
@@ -320,7 +322,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | 1 | Esqueleto Maven + Javalin + Thymeleaf | RNF-01, RNF-03, RF-05 (esqueleto da rota) |
 | 2 | Normalizador e Avaliador com testes | RN-01, RN-02, RN-03, RF-07 |
 | 3 | Dicionário e validação de chutes | RF-06, RN-01, RN-07 |
-| 4 | Modo Clássico na web | RF-05, RF-06, RF-07, RF-08, RN-08 |
+| 4 | Modo Clássico na web | RF-05, RF-06, RF-07, RF-08, RF-09 (antecipado), RN-08 |
 | 5 | Dueto e Quarteto | RF-09, RN-04, RN-05 |
 | 6 | Banco, migrations e repositórios | RF-12, RF-13 (estrutura), RNF-01 |
 | 7 | Cadastro, login e sessão | RF-01, RF-02, RF-03, RN-10, RNF-07 |
@@ -385,3 +387,23 @@ Uma etapa só fecha quando:
 - [x] Todo motivo de recusa tem mensagem em pt-BR.
 - [x] `mvn test` cobre dicionário e validador (45 testes no total).
 - [x] O commit `feat:` da etapa está no GitHub.
+
+---
+
+## 13. Critérios de aceite da etapa 4 — Modo Clássico na web
+
+- [x] `GET /fase/1/facil` abre a fase de demonstração com título, narrativa, pista, tabuleiro e contador de tentativas.
+- [x] `GET /fase/{numero}/{modo}` retoma a partida em andamento daquele fase+modo; `?nova=1` começa outra.
+- [x] Fase inexistente, número inválido e modo inválido devolvem 404.
+- [x] `POST /partida/chute` valida o chute, avalia, consome no máximo uma tentativa e redireciona com 303 (POST/redirect/GET).
+- [x] Chute inválido mostra a mensagem em pt-BR e não consome tentativa (testado por HTTP).
+- [x] Chute válido errado aparece no tabuleiro com as cores certas.
+- [x] Vitória e derrota revelam as respostas na forma acentuada e escondem o formulário.
+- [x] Novo POST depois do fim devolve 409.
+- [x] A resposta não aparece no HTML antes do fim; teste de integração verifica as quatro palavras do Difícil.
+- [x] Fácil mostra só a pista 1; Difícil mostra as quatro e nove tentativas.
+- [x] Partidas de modos diferentes mantêm contadores independentes na mesma sessão.
+- [x] `mvn test` passa com 80 testes.
+- [x] O commit `feat:` da etapa está no GitHub.
+
+**Dívidas assumidas:** sem banco e sem login, reiniciar o servidor perde as partidas; o modo bloqueado (403) e o progresso persistido entram nas etapas 6–8; o conteúdo da fase 1 é provisório e a identidade visual é a da etapa 1.

@@ -203,23 +203,27 @@ Damião assinou a confissão que Dona Cida datilografou, depois de três dias se
 
 ```
 src/main/java/.../palavraculpada
-├── App.java                 // configuração do Javalin e rotas
-├── dominio/                 // regras do jogo, sem web e sem banco
-│   ├── Resultado (enum: CERTA, PRESENTE, AUSENTE)
-│   ├── Avaliador            // algoritmo de avaliação (3.1)
+├── App.java                 // configuração do Javalin e rota inicial
+├── jogo/                    // regras do jogo, sem web e sem banco
+│   ├── Cor (enum: CERTA, PRESENTE, AUSENTE)
+│   ├── Celula               // letra + classe CSS, para o template
 │   ├── Normalizador         // remove acentos
-│   ├── Modo (enum: FACIL, MEDIO, DIFICIL) // palavras e tentativas por modo
-│   └── Partida              // estado de uma partida com 1, 2 ou 4 palavras
-├── dados/                   // acesso ao PostgreSQL
-│   ├── UsuarioRepositorio
-│   ├── FaseRepositorio
-│   └── ProgressoRepositorio
-├── servico/                 // casos de uso (cadastro, login, jogar, desbloquear)
-└── web/                     // controllers do Javalin e preparação dos models
+│   ├── Avaliador            // algoritmo de avaliação (3ª etapa)
+│   ├── Dicionario           // palavras.txt + validação
+│   ├── ErroChute (enum)     // motivos de recusa
+│   ├── ValidadorChute       // valida sem lançar exceção
+│   ├── Modo (enum: FACIL, MEDIO, DIFICIL)
+│   ├── Pista, Fase, FasesDemo
+│   ├── Tabuleiro, Linha, Partida, ResultadoChute, Revelacao
+├── web/                     // rotas e preparação dos models
+│   ├── JogoController       // GET /fase/{numero}/{modo}, POST /partida/chute
+│   └── Paginas               // render + charset UTF-8
+├── dados/                   // acesso ao PostgreSQL (etapa 6)
+└── servico/                 // casos de uso: login, jogar, desbloquear (etapas 7–8)
 src/main/resources
-├── templates/               // páginas Thymeleaf
-├── static/                  // CSS e JS
-├── db/migration/            // scripts SQL versionados
+├── templates/               // inicio.html, fase.html
+├── public/css/estilo.css    // CSS servido em /css/
+├── db/migration/            // scripts SQL versionados (etapa 6)
 └── palavras.txt             // dicionário para validar chutes
 ```
 
@@ -255,7 +259,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 | 2  | Núcleo do jogo (sem web)     | `Normalizador` e `Avaliador` com testes JUnit, incluindo letras repetidas |
 | 3  | Dicionário                   | Carregar `palavras.txt` e validar chutes |
 | 4  | Modo Clássico na web         | Tela com tabuleiro, formulário de chute e feedback de cores |
-| 5  | Dueto e Quarteto             | `Partida` com 1, 2 ou 4 palavras e tentativas por modo |
+| 5  | Dueto e Quarteto             | Revisar o layout com 2 e 4 tabuleiros e ampliar os testes (o domínio já suporta desde a etapa 4) |
 | 6  | Banco de dados               | Tabelas via migrations e repositórios (inclui instalar o PostgreSQL) |
 | 7  | Login                        | Cadastro, login com BCrypt e sessão |
 | 8  | Fases, história e desbloqueio| Mapa de fases, narrativa e regra Fácil → Médio → Difícil |
@@ -286,7 +290,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 3 — Dicionário (concluída).** Próxima: etapa 4 — modo Clássico na web.
+**Etapa atual: 4 — Modo Clássico na web (concluída).** Próxima: etapa 5 — revisar Dueto e Quarteto na tela.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -370,6 +374,24 @@ Correção registrada: o exemplo `MAGOA`/`AMIGO` do RF-07 estava errado na vers�
 | Licença | MIT da lista documentada em `docs/dicionario.md`; licença do projeto segue pendente (nº 6) |
 
 Limitação registrada: a lista não é exaustiva e aceita formas raras. As 404 respostas da etapa 9 precisam ser subconjunto dela; o teste daquela etapa vai falhar se faltar alguma. `ATOA`, por exemplo, não está (no original aparece como "à toa").
+
+### Etapa 4 — concluída (2026-12-07)
+
+**Entregue:** `Modo`, `Pista`, `Fase`, `FasesDemo`, `Linha`, `Celula`, `Tabuleiro`, `ResultadoChute`, `Partida`, `Revelacao`, `JogoController`, `Paginas`, `fase.html`, CSS do tabuleiro e 35 testes novos.
+
+| Item | Estado |
+|---|---|
+| Rotas | `GET /fase/{numero}/{modo}` e `POST /partida/chute` (configuradas via `config.routes`) |
+| Estado | `Map<String, Partida>` na sessão do Javalin, chave `numero:modo`; sem banco |
+| Fluxo | POST valida, avalia, consome no máximo 1 tentativa e redireciona com 303; mensagens em flash de sessão |
+| Domínio | `Partida` suporta 1, 2 ou 4 tabuleiros; palavra resolvida trava; vitória/derrota/revelação |
+| Segurança | resposta só entra no HTML depois do fim (`getRevelacoes()` vazio durante a partida) |
+| Conteúdo | fase 1 provisória (`FasesDemo`): CARTA, PAVOR, AÇUDE, PREÇO — todas no dicionário |
+| Nova partida | `?nova=1` descarta a partida encerrada; partidas dos três modos são independentes |
+| Testes | 80 no total (45 das etapas 1–3 + 35 novos), `BUILD SUCCESS` |
+| Decisão | D12 registrada em `docs/decisoes.md` |
+
+Dívidas assumidas: reiniciar o servidor perde a partida em andamento; modo bloqueado (403), progresso persistido e login entram nas etapas 6–8. O layout com 2 e 4 tabuleiros já funciona, mas a etapa 5 revisa o visual e amplia os testes de integração.
 
 ---
 

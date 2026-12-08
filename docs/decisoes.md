@@ -65,6 +65,18 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O arquivo derivado é versionado; não é baixado em tempo de execução.
   - A licença do projeto em si continua pendente (decisão nº 6).
 
+### D12 — Estado da partida na sessão e POST/redirect/GET
+
+- **Data:** 2026-12-07
+- **Decisão:** o estado de cada partida vive no servidor, na sessão do Javalin, num `Map<String, Partida>` com chave `numeroDoFase:slugDoModo` (`Partida.chave`). O domínio `Partida` não conhece HTTP nem sessão; quem lê e grava é o `JogoController`. O envio de chute usa POST/redirect/GET com **303**: o POST só altera o estado e redireciona; a mensagem (erro de validação, acerto, fim de jogo) vai em atributos de sessão consumidos no GET seguinte. `?nova=1` descarta a partida encerrada e começa outra. O conteúdo da fase é provisório (`FasesDemo`, fase 1) até a etapa 9.
+- **Alternativas descartadas:** guardar tabuleiro e respostas em campos ocultos do formulário (o jogador vê e adultera); guardar a partida em cookie (a resposta iria para o cliente); gravar no banco agora (a etapa 6 ainda não existe); renderizar o resultado direto no POST sem redirect (F5 reenvia o chute e quebra o contador).
+- **Motivo:** a resposta nunca sai do servidor antes do fim; o PRG evita reenvio ao recarregar; a chave por fase+modo permite manter partidas independentes nos três modos e retomar ao voltar para a fase.
+- **Consequências:**
+  - Reiniciar o servidor perde as partidas em andamento — aceito até as etapas 6/7, quando o progresso vai para o PostgreSQL.
+  - Rodar mais de uma instância exigiria sessão compartilhada ou sticky session — decisão de publicação (nº 2).
+  - O controller devolve **409** para chute em partida encerrada e **404** para fase/modo inexistente ou partida ausente.
+  - `Partida.getRevelacoes()` devolve lista vazia enquanto a partida não terminou; é a trava contra vazamento no HTML.
+
 ---
 
 ## Pendentes

@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 3 (dicionário) concluída. Normalização, avaliação e validação de chutes estão prontas e testadas; a tela do jogo entra na etapa 4. O servidor da etapa 1 continua no ar.
+**Status:** etapa 4 (primeira tela de jogo) concluída. Dá para abrir a fase de demonstração, enviar chutes, ver as cores e o resultado nos três modos. O conteúdo da história e o banco entram nas próximas etapas.
 
 ## O jogo
 
@@ -66,13 +66,33 @@ mvn exec:java
 
 A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
 
+Com o servidor no ar, abra:
+
+- `http://localhost:7070/` — página inicial com os links dos três modos;
+- `http://localhost:7070/fase/1/facil` — fase 1 de demonstração no Clássico;
+- `http://localhost:7070/fase/1/dificil` — a mesma fase no Quarteto (4 tabuleiros).
+
+A fase 1 é conteúdo provisório. As partidas ficam na memória do servidor: reiniciar perde o que estava em andamento.
+
+### Rotas
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `GET` | `/` | página inicial |
+| `GET` | `/fase/{numero}/{modo}` | abre ou retoma a partida (`modo`: `facil`, `medio`, `dificil`); `?nova=1` recomeça |
+| `POST` | `/partida/chute` | valida e avalia o chute, consome a tentativa e redireciona (303) |
+
+A resposta nunca vai para o navegador antes do fim da partida: o servidor guarda a `Partida` na sessão e só revela as palavras quando o jogo termina.
+
 ### Estrutura
 
 ```
-src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e rotas
+src/main/java/br/com/vxt/palavraculpada/App.java   ponto de entrada e configuração do Javalin
 src/main/java/br/com/vxt/palavraculpada/jogo/      regras do jogo (sem web, sem banco)
+src/main/java/br/com/vxt/palavraculpada/web/       rotas, sessão e renderização
 src/main/resources/palavras.txt                     dicionário de 5.374 palavras aceitas
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
+src/main/resources/templates/fase.html             tela da fase e tabuleiro
 src/main/resources/public/css/estilo.css           estilos servidos em /css/
 src/test/java/br/com/vxt/palavraculpada/           testes de integração e de domínio
 ```
