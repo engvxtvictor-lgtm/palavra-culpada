@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Palavra Culpada'">Mapa do caso · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-mapa">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Dossiê de Corvo Alto</p>
+        <h1 th:text="${titulo}">Mapa do caso</h1>
+        <p class="subtitulo">
+            Cem páginas de história, uma palavra plantada. Cada fase pede os três modos
+            para abrir a próxima.
+        </p>
+    </header>
+
+    <nav class="navegacao" aria-label="Conta">
+        <a th:href="@{/}">Início</a>
+        <a th:href="@{/fase/0/facil}">Tutorial</a>
+        <th:block th:if="${logado}">
+            <a th:href="@{/conta}" th:text="|Minha conta (${usuario})|">Minha conta</a>
+        </th:block>
+        <th:block th:unless="${logado}">
+            <a th:href="@{/login}">Entrar</a>
+            <a th:href="@{/cadastro}">Criar conta</a>
+        </th:block>
+    </nav>
+
+    <section class="cartao progresso-geral" aria-labelledby="progresso">
+        <h2 id="progresso">Progresso</h2>
+        <p class="nota" th:text="|${vitorias} de ${totalVitorias} modos concluídos (${vitorias * 100 / totalVitorias}%).|">
+            0 de 303 modos concluídos (0%).
+        </p>
+        <p class="nota" th:unless="${logado}">
+            Você está jogando como visitante: o progresso fica só nesta sessão e não
+            sobrevive a fechar o navegador. <a th:href="@{/login}">Entre</a> para guardar.
+        </p>
+    </section>
+
+    <section class="ato-mapa" th:each="grupo : ${atos}" th:attr="aria-labelledby=|ato-${grupo.ato.numero}|">
+        <header class="cabecalho-ato">
+            <p class="etiqueta" th:text="${grupo.ato.rotulo}">Ato I</p>
+            <h2 th:id="|ato-${grupo.ato.numero}|" th:text="${grupo.ato.titulo}">A carta</h2>
+            <p class="nota" th:text="${grupo.ato.resumo}">Resumo do ato.</p>
+        </header>
+
+        <ol class="grade-fases">
+            <li class="fase-mapa"
+                th:each="linha : ${grupo.fases}"
+                th:classappend="${linha.bloqueada} ? ' fase-bloqueada' : (${linha.concluida} ? ' fase-concluida' : '')">
+
+                <div class="fase-mapa-topo">
+                    <span class="fase-numero" th:text="|Fase ${linha.fase.numero}|">Fase 1</span>
+                    <span class="fase-selos" th:if="${linha.concluida}">concluída</span>
+                    <span class="fase-selos" th:if="${linha.bloqueada and !linha.concluida}">bloqueada</span>
+                </div>
+
+                <h3 th:text="${linha.fase.titulo}">A cliente</h3>
+
+                <ul class="modos-mapa">
+                    <li th:each="m : ${linha.modos}"
+                        th:classappend="' modo-mapa modo-' + ${#strings.toLowerCase(m.status.name())}">
+                        <a th:if="${!m.bloqueado and linha.temConteudo}"
+                           th:href="@{/fase/{numero}/{slug}(numero=${linha.fase.numero}, slug=${m.modo.slug})}"
+                           th:text="${m.modo.rotulo}">Fácil</a>
+                        <span th:unless="${!m.bloqueado and linha.temConteudo}"
+                              class="modo-rotulo" th:text="${m.modo.rotulo}">Fácil</span>
+
+                        <span class="modo-estado" th:if="${m.bloqueado}">bloqueado</span>
+                        <span class="modo-estado" th:if="${m.concluido}"
+                              th:text="|melhor: ${m.tentativas}|">melhor: 3</span>
+                        <span class="modo-estado" th:if="${!m.bloqueado and !m.concluido and !linha.temConteudo}">em breve</span>
+                        <span class="modo-estado" th:if="${!m.bloqueado and !m.concluido and linha.temConteudo}">liberado</span>
+                    </li>
+                </ul>
+
+                <p class="nota nota-fase" th:if="${!linha.temConteudo}">
+                    Narrativa e pistas entram na etapa 9.
+                </p>
+            </li>
+        </ol>
+    </section>
+
+    <footer class="rodape">
+        <a th:href="@{/}">Início</a>
+        <a th:href="@{/fase/0/facil}">Começar pelo tutorial</a>
+        <span>Java 21 · Javalin 7 · Thymeleaf</span>
+    </footer>
+
+</main>
+</body>
+</html>

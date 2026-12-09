@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PartidaTest {
 
     private static final Dicionario DICIONARIO = Dicionario.doClasspath();
-    private static final Fase FASE_1 = FasesDemo.buscar(1).orElseThrow();
+    private static final Fase FASE_1 = FasesDemo.instancia().buscar(1).orElseThrow();
 
     @Test
     @DisplayName("Fácil abre um tabuleiro e seis tentativas")

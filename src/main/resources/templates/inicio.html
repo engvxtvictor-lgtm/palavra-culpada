@@ -10,7 +10,7 @@
 <main class="pagina">
 
     <header class="cabecalho">
-        <p class="etiqueta">Etapa 7 · contas e sessão</p>
+        <p class="etiqueta">Etapa 8 · mapa, narrativa e desbloqueio</p>
         <h1 th:text="${titulo}">Palavra Culpada</h1>
         <p class="subtitulo" th:text="${subtitulo}">Um caso em cinco letras</p>
     </header>
@@ -36,15 +36,20 @@
         </p>
         <p class="nota">
             Renderizado no servidor com <strong>Javalin</strong> e <strong>Thymeleaf</strong>.
-            Versão <span th:text="${versao}">0.1.0</span>.
+            Versão <span th:text="${versao}">0.2.0</span>.
+        </p>
+        <p class="acoes">
+            <a class="botao" th:href="@{/mapa}">Abrir o mapa das 101 fases</a>
+            <a class="botao botao-secundario" th:href="@{/fase/0/facil}">Começar pelo tutorial</a>
         </p>
     </section>
 
     <section class="cartao" aria-labelledby="modos">
         <h2 id="modos">Jogar a fase de demonstração</h2>
         <p class="nota">
-            A fase 1 é conteúdo provisório para provar o fluxo. As 100 fases da
-            história entram na etapa 9.
+            A fase 0 ensina as cores e as letras repetidas. A fase 1 é conteúdo
+            provisório para provar o fluxo; no Médio e no Difícil, o servidor mostra
+            a página de bloqueio enquanto o modo anterior não for vencido.
         </p>
         <div class="tabela-wrapper">
             <table>
@@ -76,9 +81,9 @@
     <section class="cartao" aria-labelledby="proximo">
         <h2 id="proximo">O que vem agora</h2>
         <ol class="lista">
-            <li>O mapa das 101 fases e a história completa.</li>
-            <li>Progresso salvo por conta e desbloqueio Fácil → Médio → Difícil.</li>
+            <li>As 101 fases com narrativa e pistas carregadas no banco.</li>
             <li>Identidade visual, teclado virtual e estatísticas.</li>
+            <li>Publicação e README final.</li>
         </ol>
     </section>
 

@@ -669,3 +669,133 @@ a:focus-visible {
     border-color: var(--destaque);
     color: var(--destaque-forte);
 }
+
+/* Mapa de fases (etapa 8) */
+
+.pagina-mapa {
+    width: min(1080px, 100% - 2.5rem);
+}
+
+.progresso-geral {
+    margin-bottom: 1.5rem;
+}
+
+.ato-mapa {
+    margin-top: 2.75rem;
+}
+
+.cabecalho-ato {
+    padding-left: 1rem;
+    border-left: 3px solid var(--destaque);
+}
+
+.cabecalho-ato h2 {
+    margin: 0.15rem 0 0.35rem;
+}
+
+.cabecalho-ato .nota {
+    margin: 0;
+    max-width: 62ch;
+}
+
+.grade-fases {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fase-mapa {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--fundo-alto);
+}
+
+.fase-mapa h3 {
+    margin: 0.1rem 0 0.35rem;
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.fase-mapa-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--texto-fraco);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.fase-selos {
+    color: var(--destaque-forte);
+}
+
+.fase-bloqueada {
+    opacity: 0.62;
+}
+
+.fase-bloqueada .fase-selos {
+    color: var(--texto-fraco);
+}
+
+.fase-concluida {
+    border-color: rgba(216, 166, 74, 0.55);
+    box-shadow: 0 0 0 1px rgba(216, 166, 74, 0.18);
+}
+
+.modos-mapa {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.modo-mapa {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+}
+
+.modo-mapa a {
+    color: var(--texto);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(236, 231, 220, 0.35);
+}
+
+.modo-mapa a:hover,
+.modo-mapa a:focus-visible {
+    color: var(--destaque-forte);
+    border-bottom-color: var(--destaque-forte);
+}
+
+.modo-estado {
+    color: var(--texto-fraco);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.modo-bloqueado {
+    opacity: 0.72;
+}
+
+.modo-concluido .modo-rotulo,
+.modo-concluido a,
+.modo-concluido .modo-estado {
+    color: var(--verde);
+}
+
+.nota-fase {
+    margin: 0.2rem 0 0;
+    font-size: 0.72rem;
+}

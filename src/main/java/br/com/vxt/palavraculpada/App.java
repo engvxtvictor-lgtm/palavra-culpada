@@ -1,16 +1,25 @@
 package br.com.vxt.palavraculpada;
 
 import br.com.vxt.palavraculpada.dados.Banco;
+import br.com.vxt.palavraculpada.dados.CatalogoFasesDoBanco;
 import br.com.vxt.palavraculpada.dados.ConfiguracaoBanco;
+import br.com.vxt.palavraculpada.dados.FaseRepositorio;
+import br.com.vxt.palavraculpada.dados.ProgressoRepositorio;
+import br.com.vxt.palavraculpada.dados.RepositorioProgresso;
+import br.com.vxt.palavraculpada.dados.RepositorioProgressoMemoria;
 import br.com.vxt.palavraculpada.dados.UsuarioRepositorio;
+import br.com.vxt.palavraculpada.jogo.CatalogoFases;
 import br.com.vxt.palavraculpada.jogo.Dicionario;
+import br.com.vxt.palavraculpada.jogo.FasesDemo;
 import br.com.vxt.palavraculpada.jogo.Modo;
 import br.com.vxt.palavraculpada.servico.SenhaBcrypt;
 import br.com.vxt.palavraculpada.servico.UsuarioServico;
 import br.com.vxt.palavraculpada.web.AutenticacaoController;
 import br.com.vxt.palavraculpada.web.Csrf;
 import br.com.vxt.palavraculpada.web.JogoController;
+import br.com.vxt.palavraculpada.web.MapaController;
 import br.com.vxt.palavraculpada.web.Paginas;
+import br.com.vxt.palavraculpada.web.Progressos;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinThymeleaf;
@@ -52,7 +61,11 @@ public final class App {
                 new UsuarioRepositorio(banco),
                 new SenhaBcrypt(SenhaBcrypt.CUSTO_PADRAO));
 
-        Javalin app = createApp(usuarios);
+        CatalogoFases catalogo = new CatalogoFasesDoBanco(
+                new FaseRepositorio(banco),
+                FasesDemo.instancia());
+
+        Javalin app = createApp(usuarios, catalogo, new ProgressoRepositorio(banco));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             app.stop();
             banco.close();
@@ -61,12 +74,28 @@ public final class App {
     }
 
     /**
-     * Monta a aplicação sem iniciá-la. O {@code main} chama {@code start()};
-     * os testes chamam {@code start(0)} para usar uma porta livre.
+     * Monta a aplicação com o catálogo provisório e progresso em memória.
+     *
+     * <p>Serve para os testes de HTTP e para rodar sem PostgreSQL. O
+     * {@code main} usa a versão completa, com progresso no banco.</p>
      */
     public static Javalin createApp(UsuarioServico usuarios) {
-        JogoController jogo = new JogoController(Dicionario.doClasspath());
-        AutenticacaoController autenticacao = new AutenticacaoController(usuarios);
+        return createApp(usuarios, FasesDemo.instancia(), new RepositorioProgressoMemoria());
+    }
+
+    /**
+     * Monta a aplicação sem iniciá-la. O {@code main} chama {@code start()};
+     * os testes chamam {@code start(0)} para usar uma porta livre.
+     *
+     * @param usuarios   cadastro e login
+     * @param catalogo   fases disponíveis (provisório até a etapa 9)
+     * @param progresso  persistência do progresso dos jogadores logados
+     */
+    public static Javalin createApp(UsuarioServico usuarios, CatalogoFases catalogo, RepositorioProgresso progresso) {
+        Progressos progressos = new Progressos(progresso);
+        JogoController jogo = new JogoController(Dicionario.doClasspath(), catalogo, progressos);
+        MapaController mapa = new MapaController(catalogo, progressos);
+        AutenticacaoController autenticacao = new AutenticacaoController(usuarios, progressos);
 
         return Javalin.create(config -> {
             config.jetty.port = porta();
@@ -92,13 +121,14 @@ public final class App {
                 Map<String, Object> modelo = new HashMap<>();
                 modelo.put("titulo", "Palavra Culpada");
                 modelo.put("subtitulo", "Um caso em cinco letras");
-                modelo.put("mensagem", "A fase de demonstração está aberta. "
-                        + "Jogue como visitante ou entre para guardar seu progresso quando o mapa de fases chegar.");
-                modelo.put("versao", "0.1.0");
+                modelo.put("mensagem", "O mapa das 101 fases está aberto. Comece pelo tutorial do caderno de campo "
+                        + "ou entre para guardar seu progresso no banco.");
+                modelo.put("versao", "0.2.0");
                 modelo.put("modos", List.of(Modo.values()));
                 Paginas.render(ctx, "inicio", modelo);
             });
 
+            mapa.registrar(config.routes);
             jogo.registrar(config.routes);
             autenticacao.registrar(config.routes);
         });

@@ -58,6 +58,8 @@ class JogoControllerTest {
     @DisplayName("GET do Difícil mostra quatro pistas e nove tentativas sem vazar respostas")
     void abreFaseDificilSemVazarRespostas() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
+
             Response resposta = cliente.get("/fase/1/dificil");
             assertEquals(200, resposta.code());
 
@@ -169,14 +171,17 @@ class JogoControllerTest {
     @DisplayName("partidas de modos diferentes não compartilham tentativas")
     void modosTemEstadoIndependente() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
-            cliente.get("/fase/1/facil");
-            chutar(cliente, "facil", "PEDRA");
+            // O tutorial libera os três modos, então serve para isolar o estado.
+            cliente.get("/fase/0/facil");
+            chutar(cliente, 0, "facil", "PEDRA");
 
-            assertTrue(cliente.get("/fase/1/facil").body().string()
+            assertTrue(cliente.get("/fase/0/facil").body().string()
                     .contains("Tentativas restantes: 5 de 6"));
-            assertTrue(cliente.get("/fase/1/dificil").body().string()
+            assertTrue(cliente.get("/fase/0/dificil").body().string()
                     .contains("Tentativas restantes: 9 de 9"));
-            assertTrue(cliente.get("/fase/1/facil").body().string()
+            assertTrue(cliente.get("/fase/0/medio").body().string()
+                    .contains("Tentativas restantes: 7 de 7"));
+            assertTrue(cliente.get("/fase/0/facil").body().string()
                     .contains("Tentativas restantes: 5 de 6"));
         });
     }
@@ -207,6 +212,8 @@ class JogoControllerTest {
     @DisplayName("Médio mostra dois tabuleiros, duas pistas e sete tentativas")
     void medioMostraDoisTabuleiros() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            vencerFacilFase1(cliente);
+
             Response resposta = cliente.get("/fase/1/medio");
             assertEquals(200, resposta.code());
 
@@ -228,6 +235,8 @@ class JogoControllerTest {
     @DisplayName("Difícil mostra quatro tabuleiros, quatro pistas e nove tentativas")
     void dificilMostraQuatroTabuleiros() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
+
             String html = cliente.get("/fase/1/dificil").body().string();
 
             assertTrue(html.contains("Chegou sem remetente"));
@@ -246,6 +255,7 @@ class JogoControllerTest {
     @DisplayName("no Difícil, um chute escreve nos quatro tabuleiros")
     void chuteNoDificilEscreveNosQuatro() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
             cliente.get("/fase/1/dificil");
             assertEquals(303, chutar(cliente, "dificil", "PEDRA").code());
 
@@ -260,6 +270,7 @@ class JogoControllerTest {
     @DisplayName("palavra descoberta congela o tabuleiro e os outros seguem")
     void tabuleiroResolvidoFicaCongelado() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
             cliente.get("/fase/1/dificil");
             assertEquals(303, chutar(cliente, "dificil", "CARTA").code());
 
@@ -283,6 +294,8 @@ class JogoControllerTest {
     @DisplayName("acertar as duas palavras do Médio encerra a partida")
     void vitoriaNoMedio() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            vencerFacilFase1(cliente);
+
             cliente.get("/fase/1/medio");
             assertEquals(303, chutar(cliente, "medio", "CARTA").code());
             assertTrue(cliente.get("/fase/1/medio").body().string()
@@ -303,6 +316,8 @@ class JogoControllerTest {
     @DisplayName("acertar as quatro palavras do Difícil revela as respostas acentuadas")
     void vitoriaNoDificil() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
+
             cliente.get("/fase/1/dificil");
             for (String chute : List.of("CARTA", "PAVOR", "ACUDE", "PRECO")) {
                 assertEquals(303, chutar(cliente, "dificil", chute).code());
@@ -322,6 +337,8 @@ class JogoControllerTest {
     @DisplayName("esgotar as nove tentativas no Difícil dá derrota com quatro respostas")
     void derrotaNoDificil() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            liberarDificilFase1(cliente);
+
             cliente.get("/fase/1/dificil");
             for (String chute : List.of("PEDRA", "LIVRO", "TEMPO", "NOITE", "BANHO",
                     "MUITO", "FESTA", "PORTA", "TERRA")) {
@@ -343,21 +360,152 @@ class JogoControllerTest {
     @DisplayName("?nova=1 reinicia só o modo pedido")
     void novaPartidaNaoAfetaOutroModo() {
         JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
-            cliente.get("/fase/1/medio");
-            cliente.get("/fase/1/dificil");
-            chutar(cliente, "medio", "PEDRA");
-            chutar(cliente, "dificil", "PEDRA");
+            cliente.get("/fase/0/medio");
+            cliente.get("/fase/0/dificil");
+            chutar(cliente, 0, "medio", "PEDRA");
+            chutar(cliente, 0, "dificil", "PEDRA");
 
-            assertTrue(cliente.get("/fase/1/medio").body().string()
+            assertTrue(cliente.get("/fase/0/medio").body().string()
                     .contains("Tentativas restantes: 6 de 7"));
 
-            String html = cliente.get("/fase/1/medio?nova=1").body().string();
+            String html = cliente.get("/fase/0/medio?nova=1").body().string();
             assertTrue(html.contains("Tentativas restantes: 7 de 7"), "o Médio não reiniciou");
             assertEquals(0, ocorrencias(html, "data-chute=\"PEDRA\""), "chute antigo ainda aparece");
 
-            assertTrue(cliente.get("/fase/1/dificil").body().string()
+            assertTrue(cliente.get("/fase/0/dificil").body().string()
                     .contains("Tentativas restantes: 8 de 9"), "o Difícil foi reiniciado junto");
         });
+    }
+
+    @Test
+    @DisplayName("tutorial libera os três modos desde a primeira visita")
+    void tutorialLiberaOsTresModos() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            for (String modo : List.of("facil", "medio", "dificil")) {
+                assertEquals(200, cliente.get("/fase/0/" + modo).code(), "tutorial bloqueou " + modo);
+            }
+        });
+    }
+
+    @Test
+    @DisplayName("Médio e Difícil da fase 1 começam bloqueados")
+    void modosBloqueadosSemVitoriaAnterior() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            Response medio = cliente.get("/fase/1/medio");
+            assertEquals(403, medio.code());
+            String html = medio.body().string();
+            assertTrue(html.contains("Médio ainda está bloqueado"), "explicação do Médio ausente");
+            assertTrue(html.contains("vencer o Fácil"), "não aponta o modo anterior");
+            assertTrue(html.contains("href=\"/fase/1/facil\""), "link para o Fácil ausente");
+
+            Response dificil = cliente.get("/fase/1/dificil");
+            assertEquals(403, dificil.code());
+            assertTrue(dificil.body().string().contains("Difícil ainda está bloqueado"));
+        });
+    }
+
+    @Test
+    @DisplayName("vencer o Fácil libera o Médio, mas não o Difícil")
+    void facilLiberaMedio() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            vencerFacilFase1(cliente);
+
+            assertEquals(200, cliente.get("/fase/1/medio").code(), "o Médio não abriu");
+            assertEquals(403, cliente.get("/fase/1/dificil").code(), "o Difícil abriu cedo demais");
+
+            String mapa = cliente.get("/mapa").body().string();
+            assertTrue(mapa.contains("1 de 303 modos concluídos"), "o mapa não contou a vitória");
+            assertTrue(mapa.contains("melhor: 1"), "o mapa não mostrou a melhor tentativa");
+        });
+    }
+
+    @Test
+    @DisplayName("mapa lista as 101 fases e os cinco blocos da história")
+    void mapaListaAsFases() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            Response resposta = cliente.get("/mapa");
+
+            assertEquals(200, resposta.code());
+            String html = resposta.body().string();
+            assertTrue(html.contains("Fase 0"), "fase 0 ausente");
+            assertTrue(html.contains("Fase 100"), "fase 100 ausente");
+            assertTrue(html.contains("Tutorial"), "bloco do tutorial ausente");
+            assertTrue(html.contains("Ato IV"), "quarto ato ausente");
+            assertTrue(html.contains("0 de 303 modos concluídos"), "progresso total ausente");
+            assertFalse(html.contains("CARTA"), "resposta de fase vazou no mapa");
+        });
+    }
+
+    @Test
+    @DisplayName("progresso de visitante não vira progresso da conta")
+    void visitanteNaoGravaProgresso() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            vencerFacilFase1(cliente);
+            assertTrue(cliente.get("/mapa").body().string()
+                    .contains("1 de 303 modos concluídos"));
+
+            assertEquals(303, cadastrar(cliente, "nara", "segredo123").code());
+
+            String html = cliente.get("/mapa").body().string();
+            assertTrue(html.contains("0 de 303 modos concluídos"), "visitante gravou progresso");
+            assertFalse(html.contains("melhor:"), "vitória de visitante apareceu na conta");
+        });
+    }
+
+    @Test
+    @DisplayName("progresso de jogador logado sobrevive a sair e entrar de novo")
+    void progressoLogadoPersiste() {
+        JavalinTest.test(AplicacaoDeTeste.criar(), (servidor, cliente) -> {
+            assertEquals(303, cadastrar(cliente, "nara", "segredo123").code());
+            vencerFacilFase1(cliente);
+            assertTrue(cliente.get("/mapa").body().string()
+                    .contains("1 de 303 modos concluídos"));
+
+            sair(cliente);
+            assertEquals(303, entrar(cliente, "nara", "segredo123").code());
+
+            String html = cliente.get("/mapa").body().string();
+            assertTrue(html.contains("1 de 303 modos concluídos"), "o progresso sumiu no logout");
+            assertTrue(html.contains("melhor: 1"), "melhor tentativa perdida");
+        });
+    }
+
+    private static void vencerFacilFase1(HttpClient cliente) {
+        assertEquals(200, cliente.get("/fase/1/facil").code(), "não abriu o Fácil");
+        assertEquals(303, chutar(cliente, 1, "facil", "CARTA").code());
+    }
+
+    private static void liberarDificilFase1(HttpClient cliente) {
+        vencerFacilFase1(cliente);
+        assertEquals(200, cliente.get("/fase/1/medio").code(), "não abriu o Médio");
+        assertEquals(303, chutar(cliente, 1, "medio", "CARTA").code());
+        assertEquals(303, chutar(cliente, 1, "medio", "PAVOR").code());
+    }
+
+    private static Response cadastrar(HttpClient cliente, String nome, String senha) {
+        FormBody corpo = new FormBody.Builder()
+                .add("_csrf", AplicacaoDeTeste.tokenCsrf(cliente))
+                .add("nomeUsuario", nome)
+                .add("senha", senha)
+                .add("confirmacao", senha)
+                .build();
+        return cliente.request("/cadastro", requisicao -> requisicao.post(corpo));
+    }
+
+    private static Response entrar(HttpClient cliente, String nome, String senha) {
+        FormBody corpo = new FormBody.Builder()
+                .add("_csrf", AplicacaoDeTeste.tokenCsrf(cliente))
+                .add("nomeUsuario", nome)
+                .add("senha", senha)
+                .build();
+        return cliente.request("/login", requisicao -> requisicao.post(corpo));
+    }
+
+    private static void sair(HttpClient cliente) {
+        FormBody corpo = new FormBody.Builder()
+                .add("_csrf", AplicacaoDeTeste.tokenCsrf(cliente))
+                .build();
+        assertEquals(303, cliente.request("/logout", requisicao -> requisicao.post(corpo)).code());
     }
 
     private static int ocorrencias(String texto, String trecho) {
@@ -371,9 +519,13 @@ class JogoControllerTest {
     }
 
     private static Response chutar(HttpClient cliente, String modo, String palavra) {
+        return chutar(cliente, 1, modo, palavra);
+    }
+
+    private static Response chutar(HttpClient cliente, int fase, String modo, String palavra) {
         FormBody corpo = new FormBody.Builder()
                 .add("_csrf", AplicacaoDeTeste.tokenCsrf(cliente))
-                .add("fase", "1")
+                .add("fase", Integer.toString(fase))
                 .add("modo", modo)
                 .add("palavra", palavra)
                 .build();

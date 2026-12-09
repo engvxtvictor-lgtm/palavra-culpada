@@ -16,7 +16,7 @@ class FaseTest {
     @Test
     @DisplayName("a fase de demonstração tem 4 pistas com respostas no dicionário")
     void faseDemoETodaValida() {
-        Fase fase = FasesDemo.buscar(1).orElseThrow();
+        Fase fase = FasesDemo.instancia().buscar(1).orElseThrow();
 
         assertEquals(1, fase.numero());
         assertEquals(4, fase.pistas().size());
@@ -29,7 +29,7 @@ class FaseTest {
     @Test
     @DisplayName("cada modo pega o prefixo de pistas correspondente")
     void pistasDoModo() {
-        Fase fase = FasesDemo.buscar(1).orElseThrow();
+        Fase fase = FasesDemo.instancia().buscar(1).orElseThrow();
 
         assertEquals(1, fase.pistasDoModo(Modo.FACIL).size());
         assertEquals(2, fase.pistasDoModo(Modo.MEDIO).size());

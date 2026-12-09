@@ -1,7 +1,9 @@
 package br.com.vxt.palavraculpada.web;
 
 import br.com.vxt.palavraculpada.dados.Usuario;
+import br.com.vxt.palavraculpada.jogo.RegraDesbloqueio;
 import br.com.vxt.palavraculpada.servico.CadastroInvalidoException;
+import br.com.vxt.palavraculpada.servico.ProgressoJogador;
 import br.com.vxt.palavraculpada.servico.UsuarioServico;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
@@ -21,9 +23,11 @@ import java.util.Optional;
 public final class AutenticacaoController {
 
     private final UsuarioServico usuarios;
+    private final Progressos progressos;
 
-    public AutenticacaoController(UsuarioServico usuarios) {
+    public AutenticacaoController(UsuarioServico usuarios, Progressos progressos) {
         this.usuarios = usuarios;
+        this.progressos = progressos;
     }
 
     public void registrar(RoutesConfig rotas) {
@@ -102,9 +106,12 @@ public final class AutenticacaoController {
         if (!SessaoUsuario.exigirLogin(ctx)) {
             return;
         }
+        ProgressoJogador progresso = progressos.de(ctx);
         Map<String, Object> modelo = new HashMap<>();
         modelo.put("titulo", "Minha conta");
         modelo.put("nomeUsuario", SessaoUsuario.nome(ctx));
+        modelo.put("vitorias", progresso.totalVitorias());
+        modelo.put("totalVitorias", RegraDesbloqueio.TOTAL_MODOS);
         Paginas.render(ctx, "conta", modelo);
     }
 }

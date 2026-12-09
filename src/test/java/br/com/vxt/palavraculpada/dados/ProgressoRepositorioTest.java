@@ -25,7 +25,7 @@ class ProgressoRepositorioTest extends TesteComBanco {
     @BeforeEach
     void preparar() {
         nara = usuarios.criar("nara", "hash");
-        Fase fase1 = FasesDemo.buscar(1).orElseThrow();
+        Fase fase1 = FasesDemo.instancia().buscar(1).orElseThrow();
         fases.salvar(fase1);
     }
 

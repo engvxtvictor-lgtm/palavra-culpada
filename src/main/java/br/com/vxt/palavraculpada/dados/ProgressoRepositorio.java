@@ -13,10 +13,10 @@ import java.util.List;
 /**
  * Progresso do jogador: uma vitória por usuário, fase e modo.
  *
- * <p>A regra de desbloqueio (Fácil → Médio → Difícil) é etapa 8 e vai consultar
+ * <p>A regra de desbloqueio (Fácil → Médio → Difícil e fase seguinte) consulta
  * esta tabela; aqui ficam só o registro e as leituras.</p>
  */
-public final class ProgressoRepositorio {
+public final class ProgressoRepositorio implements RepositorioProgresso {
 
     private final Banco banco;
 

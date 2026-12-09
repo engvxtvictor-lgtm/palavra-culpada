@@ -21,7 +21,7 @@ class FaseRepositorioTest extends TesteComBanco {
     @Test
     @DisplayName("salvar e buscar preserva texto, acentos e ordem das pistas")
     void idaEVolta() {
-        Fase original = FasesDemo.buscar(1).orElseThrow();
+        Fase original = FasesDemo.instancia().buscar(1).orElseThrow();
         repositorio.salvar(original);
 
         Fase lida = repositorio.buscarPorNumero(1).orElseThrow();
@@ -33,7 +33,7 @@ class FaseRepositorioTest extends TesteComBanco {
     @Test
     @DisplayName("salvar de novo substitui as pistas em vez de duplicar")
     void salvarDeNovoAtualiza() {
-        repositorio.salvar(FasesDemo.buscar(1).orElseThrow());
+        repositorio.salvar(FasesDemo.instancia().buscar(1).orElseThrow());
 
         Fase corrigida = new Fase(1, "A cliente (revisada)", "Narrativa revisada.", List.of(
                 new Pista("Pista nova 1", "PRECO"),
@@ -58,7 +58,7 @@ class FaseRepositorioTest extends TesteComBanco {
                 new Pista("d", "NOITE")));
 
         repositorio.salvar(fase2);
-        repositorio.salvar(FasesDemo.buscar(1).orElseThrow());
+        repositorio.salvar(FasesDemo.instancia().buscar(1).orElseThrow());
 
         List<Fase> fases = repositorio.listar();
         assertEquals(List.of(1, 2), fases.stream().map(Fase::numero).toList());

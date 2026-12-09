@@ -82,9 +82,21 @@
             </li>
         </ul>
 
+        <p class="nota"
+           th:if="${vitoria and faseCompleta and proximaFase == 0 and numero < 100}">
+            Os três modos desta fase estão concluídos. A fase seguinte abre assim que
+            o conteúdo das 101 fases for carregado (etapa 9).
+        </p>
+
         <p class="acoes">
-            <a class="botao" th:href="${novaPartidaUrl}">Jogar de novo</a>
-            <a class="botao botao-secundario" th:href="@{/}">Voltar ao início</a>
+            <a class="botao" th:if="${proximoModo}"
+               th:href="@{/fase/{numero}/{slug}(numero=${numero}, slug=${proximoModo.slug})}"
+               th:text="|Jogar o ${proximoModo.rotulo}|">Jogar o Médio</a>
+            <a class="botao" th:if="${proximaFase > 0}"
+               th:href="@{/fase/{numero}/facil(numero=${proximaFase})}"
+               th:text="|Fase ${proximaFase}|">Fase 2</a>
+            <a class="botao botao-secundario" th:href="${novaPartidaUrl}">Jogar de novo</a>
+            <a class="botao botao-secundario" th:href="@{/mapa}">Mapa do caso</a>
         </p>
     </section>
 
@@ -110,6 +122,7 @@
 
     <footer class="rodape">
         <a th:href="@{/}">Início</a>
+        <a th:href="@{/mapa}">Mapa do caso</a>
         <a th:if="${logado}" th:href="@{/conta}" th:text="|Minha conta (${usuario})|">Minha conta</a>
         <a th:unless="${logado}" th:href="@{/login}">Entrar para guardar o progresso</a>
         <span th:text="|Fase ${numero} · ${modo.variante} · conteúdo provisório|">Fase 1 · Clássico</span>

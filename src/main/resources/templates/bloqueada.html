@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Palavra Culpada'">Fase bloqueada · Palavra Culpada</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<main class="pagina pagina-estreita">
+
+    <header class="cabecalho">
+        <p class="etiqueta">Fase <span th:text="${faseNumero}">1</span> · <span th:text="${faseTitulo}">A cliente</span></p>
+        <h1 th:text="${bloqueioTitulo}">O modo ainda está bloqueado</h1>
+    </header>
+
+    <section class="cartao">
+        <p th:text="${bloqueioTexto}">
+            Esta parte do caso ainda não abriu.
+        </p>
+        <p class="acoes">
+            <a class="botao" th:href="${linkUrl}" th:text="${linkTexto}">Jogar o Fácil</a>
+            <a class="botao botao-secundario" th:href="@{/mapa}">Ver o mapa</a>
+        </p>
+    </section>
+
+    <footer class="rodape">
+        <a th:href="@{/}">Início</a>
+        <a th:href="@{/mapa}">Mapa do caso</a>
+    </footer>
+
+</main>
+</body>
+</html>

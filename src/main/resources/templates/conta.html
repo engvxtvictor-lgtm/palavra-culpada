@@ -16,18 +16,21 @@
     </header>
 
     <section class="cartao" aria-labelledby="dados">
-        <h2 id="dados">Seu acesso</h2>
+        <h2 id="dados">Seu dossiê</h2>
         <dl class="dados-conta">
             <dt>Usuário</dt>
             <dd th:text="${usuario}">nara</dd>
+            <dt>Modos concluídos</dt>
+            <dd th:text="|${vitorias} de ${totalVitorias}|">0 de 303</dd>
         </dl>
         <p class="nota">
-            O progresso por fase e modo entra na etapa 8. Por enquanto a conta
-            guarda apenas o acesso; as partidas em andamento continuam na sessão.
+            Vitórias são gravadas no banco por fase e modo, com o menor número de
+            tentativas. As partidas em andamento continuam na sessão.
         </p>
 
         <p class="acoes">
-            <a class="botao" th:href="@{/}">Voltar ao jogo</a>
+            <a class="botao" th:href="@{/mapa}">Abrir o mapa do caso</a>
+            <a class="botao botao-secundario" th:href="@{/}">Voltar ao início</a>
         </p>
 
         <form method="post" th:action="@{/logout}" class="form-sair">
