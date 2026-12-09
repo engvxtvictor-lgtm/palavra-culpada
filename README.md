@@ -2,7 +2,7 @@
 
 Jogo web de palavras no estilo Termo, com uma história de mistério para investigar fase por fase.
 
-**Status:** etapa 7 (login e sessão) concluída. Cadastro, login com BCrypt custo 12, logout, CSRF e cookie `HttpOnly`/`SameSite=Lax` estão no ar, com 131 testes verdes. O mapa de fases e o progresso persistido entram na etapa 8.
+**Status:** etapa 8 (mapa de fases e desbloqueio) entregue, com 157 testes verdes. Cadastro e login com BCrypt, CSRF, mapa das 101 fases, progresso persistido e a regra "três modos para abrir a fase seguinte" estão no ar. O conteúdo completo das 100 fases entra na etapa 9.
 
 ## O jogo
 
@@ -14,7 +14,7 @@ O jogador avança por 101 fases (0 = tutorial, 1–100 = história). Cada fase �
 | Médio | Dueto | 2 | 7 | 1 e 2 |
 | Difícil | Quarteto | 4 | 9 | 1 a 4 |
 
-Os modos desbloqueiam em sequência dentro de cada fase: Fácil → Médio → Difícil.
+Os modos desbloqueiam em sequência dentro de cada fase: Fácil → Médio → Difícil. A fase seguinte só abre depois de o jogador vencer os três modos da atual (D16). Exceções: a fase 0 (tutorial) já nasce com os três modos liberados e não é pré-requisito da fase 1; a fase 1 está sempre aberta.
 
 ### Regras de avaliação
 
@@ -75,27 +75,30 @@ A porta padrão é 7070. Para usar outra: `$env:PORT = 8080; mvn exec:java`.
 
 Com o servidor no ar, abra:
 
-- `http://localhost:7070/` — página inicial com os links dos três modos;
+- `http://localhost:7070/` — página inicial com os links do mapa e do tutorial;
+- `http://localhost:7070/mapa` — mapa das 101 fases, com o estado dos três modos;
 - `http://localhost:7070/cadastro` — criar conta;
 - `http://localhost:7070/login` — entrar;
-- `http://localhost:7070/conta` — área do jogador logado (rota protegida);
+- `http://localhost:7070/conta` — área do jogador logado, com os modos concluídos;
+- `http://localhost:7070/fase/0/facil` — tutorial (os três modos já estão liberados);
 - `http://localhost:7070/fase/1/facil` — fase 1 de demonstração no Clássico;
-- `http://localhost:7070/fase/1/dificil` — a mesma fase no Quarteto (4 tabuleiros).
+- `http://localhost:7070/fase/1/medio` — bloqueada até vencer o Fácil (403 com explicação).
 
-A fase 1 é conteúdo provisório. Dá para jogar como visitante; a conta guarda o acesso e, na etapa 8, passa a guardar o progresso. As partidas em andamento ficam na memória do servidor: reiniciar (ou sair da conta) perde o que estava em andamento.
+Só o tutorial e a fase 1 têm conteúdo até a etapa 9; as outras fases aparecem no mapa como "em breve". Dá para jogar como visitante, mas o progresso do visitante fica só na sessão. Com conta, cada vitória é gravada no PostgreSQL por fase e modo, com o melhor número de tentativas, e sobrevive a logout e reinício. As partidas em andamento ficam na memória do servidor: reiniciar (ou sair da conta) perde o que estava em andamento.
 
 ### Rotas
 
 | Método | Rota | O que faz |
 |---|---|---|
 | `GET` | `/` | página inicial |
+| `GET` | `/mapa` | mapa das 101 fases com o estado dos modos |
 | `GET` | `/cadastro` | formulário de criação de conta |
 | `POST` | `/cadastro` | valida, grava o hash BCrypt e autentica (303; erros → 422) |
 | `GET` | `/login` | formulário de entrada |
 | `POST` | `/login` | confere a senha, renova a sessão e volta ao destino (303; inválido → 401) |
 | `POST` | `/logout` | invalida a sessão e volta para `/login` (GET não existe) |
 | `GET` | `/conta` | área do jogador logado; sem sessão, redireciona para `/login` |
-| `GET` | `/fase/{numero}/{modo}` | abre ou retoma a partida (`modo`: `facil`, `medio`, `dificil`); `?nova=1` recomeça |
+| `GET` | `/fase/{numero}/{modo}` | abre ou retoma a partida (`modo`: `facil`, `medio`, `dificil`); `?nova=1` recomeça; modo bloqueado → 403 |
 | `POST` | `/partida/chute` | valida e avalia o chute, consome a tentativa e redireciona (303) |
 
 Todo `POST` exige o campo oculto `_csrf` com o token da sessão; sem ele (ou com token de outra sessão) a resposta é **403**. A resposta nunca vai para o navegador antes do fim da partida: o servidor guarda a `Partida` na sessão e só revela as palavras quando o jogo termina.
@@ -110,8 +113,11 @@ src/main/java/br/com/vxt/palavraculpada/servico/   cadastro, login e hash BCrypt
 src/main/java/br/com/vxt/palavraculpada/dados/     pool HikariCP, migrations e repositórios
 src/main/resources/palavras.txt                     dicionário de 5.374 palavras aceitas
 src/main/resources/db/migration/V1__tabelas_iniciais.sql  esquema inicial
+src/main/resources/db/migration/V2__conteudo_inicial.sql  tutorial e fase 1 no banco
 src/main/resources/templates/inicio.html           página inicial (Thymeleaf)
+src/main/resources/templates/mapa.html             mapa das 101 fases
 src/main/resources/templates/fase.html             tela da fase e tabuleiro
+src/main/resources/templates/bloqueada.html        explicação de fase/modo bloqueado
 src/main/resources/templates/login.html            formulário de entrada
 src/main/resources/templates/cadastro.html         formulário de criação de conta
 src/main/resources/templates/conta.html            área do jogador logado

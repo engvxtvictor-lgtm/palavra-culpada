@@ -302,7 +302,7 @@ Cada etapa tem um objetivo testável. Só seguimos para a próxima quando a atua
 
 ## 8. Estado atual
 
-**Etapa atual: 7 — Login (concluída).** Próxima: etapa 8 — mapa de fases, narrativa e desbloqueio.
+**Etapa atual: 8 — mapa, narrativa e desbloqueio (entregue em 2026-12-09, aguardando aprovação).** Próxima: etapa 9 — conteúdo das 101 fases.
 
 ### Ambiente (verificado em 2026-12-07, detalhes em `docs/ambiente.md`)
 
@@ -328,7 +328,7 @@ Observação: o `java` do PATH resolve para o atalho da Oracle (`C:\Program File
 | `docs/historia.md` | bíblia da história (com spoilers) |
 | `docs/ambiente.md` | versões, variáveis, pegadinhas do PATH, reprodução do setup |
 | `docs/banco.md` | criação da role e dos bancos, variáveis, migrations, esquema e problemas comuns |
-| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D15 fechadas; pendências 1–6) |
+| `docs/decisoes.md` | registro de decisões (D1, D2, D9–D16 fechadas; pendências 2–6) |
 
 ### Etapa 0 — concluída (2026-12-07)
 
@@ -460,15 +460,31 @@ Dívidas assumidas: o login e o uso do banco pelas telas entram na etapa 7; a pa
 
 Dívidas assumidas: o progresso por usuário/fase/modo e o mapa de fases entram na etapa 8; as partidas em andamento continuam na sessão e o logout as descarta; `/conta` ainda não mostra progresso; a lista de scripts SQL continua na V1 (sem migration nova).
 
+### Etapa 8 — entregue para aprovação (2026-12-09)
+
+**Entregue:** `CatalogoFases`, `FasesDemo` instanciável (101 cabeçalhos + tutorial + fase 1), `FaseResumo`, `ConsultaProgresso`, `StatusModo`, `RegraDesbloqueio`, `Ato`/`MapaAto`/`MapaFase`/`MapaModo`, `ProgressoJogador`/`ProgressoDoBanco`/`ProgressoEmMemoria`, `RepositorioProgresso`/`RepositorioProgressoMemoria`, `Progressos`, `MapaController`, `CatalogoFasesDoBanco`, template `mapa.html` e `bloqueada.html`, CSS do mapa, migration `V2` com o conteúdo inicial e 26 testes novos.
+
+| Item | Estado |
+|---|---|
+| Avanço de fase | **D16**: a fase seguinte exige os três modos da anterior; fase 0 libera os três e não é pré-requisito da fase 1; fase 1 sempre aberta |
+| Modos na fase | Fácil → Médio → Difícil; modo concluído continua jogável |
+| Desbloqueio | calculado no servidor a cada requisição (`RegraDesbloqueio`); `GET` e `POST` bloqueados devolvem **403** com explicação e link |
+| Progresso | logado: `progresso` no PostgreSQL (melhor tentativa); visitante: mapa na sessão, descartado ao entrar (RF-12) |
+| Mapa | `/mapa` lista as 101 fases em tutorial + 4 atos de 25, com estado dos três modos e melhor resultado |
+| Catálogo | `main` lê o conteúdo do banco (`CatalogoFasesDoBanco` + `FaseRepositorio`); `V2` semeia tutorial e fase 1; cabeçalhos provisórios vêm de `FasesDemo` até a etapa 9 |
+| Conta | `/conta` mostra modos concluídos de 303 e link para o mapa |
+| Testes | **157** no total (131 anteriores + 26 novos), 20 classes, `BUILD SUCCESS` |
+| Verificação local | smoke HTTP com o servidor e o banco reais; validação visual do VXT na sequência |
+
+Dívidas assumidas: só tutorial e fase 1 têm conteúdo; as outras 99 fases aparecem como "em breve" até a etapa 9. As partidas em andamento continuam na sessão. Identidade visual e estatísticas ficam para a etapa 10; publicação e licença, para a etapa 11.
+
 ---
 
 ## 9. Decisões em aberto
 
-1. **Avanço de fase:** a próxima fase libera ao vencer o Fácil ou só ao completar os três modos? (antes da etapa 8)
-2. **Publicação:** servidor caseiro, nuvem ou apenas local. (antes da etapa 11)
-3. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
-4. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
-5. **Divisão em atos:** rascunho de 4 × 25 fases; falta confirmação formal. (antes da etapa 9)
-6. **Licença do projeto:** o repositório é público e ainda não tem `LICENSE` próprio. (antes da etapa 11)
+1. **Publicação:** servidor caseiro, nuvem ou apenas local. (antes da etapa 11)
+2. **Tela e identidade visual:** paleta, tipografia e clima visual de mistério/noir. (antes da etapa 10)
+3. **Estatísticas do jogador:** quais métricas mostrar (sequência de vitórias, tentativas médias, estrelas). (antes da etapa 10)
+4. **Licença do projeto:** o repositório é público e ainda não tem `LICENSE` próprio. (antes da etapa 11)
 
-**Já resolvidas:** numeração das fases (0–100), pistas por fase (4) e dicionário (lista do Termo, MIT, D11 em `docs/decisoes.md`, detalhes em `docs/dicionario.md`).
+**Já resolvidas:** numeração das fases (0–100), pistas por fase (4), dicionário (lista do Termo, MIT, D11 em `docs/decisoes.md`, detalhes em `docs/dicionario.md`), avanço de fase (D16: os três modos; tutorial e fase 1 como exceções) e divisão em atos (tutorial + 4 × 25 no enum `Ato`; a etapa 9 revisa os cortes narrativos).

@@ -113,18 +113,31 @@ Formato enxuto de ADR (Architecture Decision Record): o que foi decidido, por qu
   - O logout invalida a sessão inteira, então partidas em andamento se perdem — o progresso persistido chega na etapa 8.
   - A página `/conta` existe para provar o fluxo; o mapa de fases entra na etapa 8.
 
+### D16 — Avanço de fase exige os três modos
+
+- **Data:** 2026-12-09
+- **Decisão:** a fase N+1 só abre depois de o jogador vencer **Fácil, Médio e Difícil** da fase N. Dentro da fase, os modos seguem em cadeia (Fácil → Médio → Difícil). Duas exceções: a fase 0 (tutorial) nasce com os três modos liberados e **não** é pré-requisito da fase 1; a fase 1 está sempre disponível para quem ainda não tem progresso. A liberação é calculada no servidor a cada requisição (`RegraDesbloqueio`), a partir do progresso do banco (jogador logado) ou da sessão (visitante). Modo já concluído continua jogável.
+- **Alternativas descartadas:** liberar a fase seguinte apenas com o Fácil (daria para correr pela história sem jogar Dueto/Quarteto, tornando as pistas 2–4 opcionais); liberar tudo desde o início (contraria a progressão e expõe a narrativa fora de ordem); calcular o desbloqueio no navegador (o jogador poderia forjar o estado).
+- **Motivo:** a história foi escrita para os três modos; exigir os três garante que o jogador veja as quatro pistas de cada fase e dá sentido ao mapa. O cálculo no servidor mantém a regra testável e à prova de adulteração (RF-10, RF-11, RF-14).
+- **Consequências:**
+  - `GET /fase/{numero}/{modo}` bloqueado devolve **403** com página explicando o pré-requisito e o link para o modo/fase que falta; `POST /partida/chute` bloqueado também devolve **403**.
+  - O mapa mostra as 101 fases mesmo bloqueadas, com o estado de cada modo; fase ainda sem conteúdo aparece como "em breve".
+  - A fase 0 não conta para abrir a fase 1; a fase 1 abre direto para visitante e para conta nova.
+  - O progresso de visitante fica na sessão e não vira progresso da conta ao entrar (RF-12).
+
 ---
 
 ## Pendentes
 
 | # | Decisão | Prazo | Observação |
 |---|---|---|---|
-| 1 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | antes da etapa 8 | Define a query de "fase liberada" no `ProgressoRepositorio` |
 | 2 | Publicação: caseiro, nuvem ou local | antes da etapa 11 | Define se entra Docker, CI e custo mensal |
 | 3 | Identidade visual (paleta, tipografia, clima noir) | antes da etapa 10 | Vira o `static/css` e as variáveis de cor |
 | 4 | Estatísticas do jogador | antes da etapa 10 | Sequência de vitórias, tentativas médias, fases por modo |
-| 5 | Divisão em atos | antes da etapa 9 | Rascunho em [`historia.md`](historia.md): 4 atos de 25 fases (1–25, 26–50, 51–75, 76–100). Falta confirmação formal. |
+| 5 | Divisão em atos | antes da etapa 9 | Implementada em `Ato` (etapa 8): tutorial + 4 × 25 fases (1–25, 26–50, 51–75, 76–100). A etapa 9 revisa os cortes narrativos. |
 | 6 | Licença do projeto (código próprio) | antes da etapa 11 | O repositório é público e ainda não tem `LICENSE`; a lista de palavras já tem a licença dela documentada |
+
+**Resolvida:** a pendência nº 1 (avanço de fase) virou a **D16**, acima.
 
 ---
 

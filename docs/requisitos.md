@@ -70,7 +70,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 - [x] Usuário duplicado devolve erro de formulário (HTTP 4xx), não HTTP 500.
 - [x] Em erro, o formulário volta com o nome de usuário preenchido e a senha em branco.
 - [x] Senha nunca aparece em resposta HTTP, log ou mensagem de erro.
-- [x] Cadastro bem-sucedido autentica o jogador e redireciona para o destino pedido (por enquanto `/`; o mapa de fases chega na etapa 8).
+- [x] Cadastro bem-sucedido autentica o jogador e redireciona para o destino pedido (hoje `/` depois do cadastro; o login restaura a rota protegida que o jogador tentou abrir).
 
 ### RF-02 — Login
 
@@ -185,23 +185,25 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Em uma fase comum, Médio só libera após vitória no Fácil da mesma fase.
-- [ ] Difícil só libera após vitória no Médio da mesma fase.
-- [ ] A fase 0 (tutorial) libera os três modos desde o início.
-- [ ] Concluir um modo não bloqueia os anteriores; todos os modos concluídos continuam jogáveis.
-- [ ] O desbloqueio é calculado no servidor a cada requisição, não confiando em estado do navegador.
+- [x] Em uma fase comum, Médio só libera após vitória no Fácil da mesma fase.
+- [x] Difícil só libera após vitória no Médio da mesma fase.
+- [x] A fase 0 (tutorial) libera os três modos desde o início.
+- [x] Concluir um modo não bloqueia os anteriores; todos os modos concluídos continuam jogáveis.
+- [x] O desbloqueio é calculado no servidor a cada requisição, não confiando em estado do navegador.
 
-### RF-11 — Avanço de fase (pendente)
+> Implementado na etapa 8 em `RegraDesbloqueio`. Tentar abrir um modo bloqueado devolve **403** com a explicação e o link do modo anterior.
+
+### RF-11 — Avanço de fase
 
 **História:** como jogador, quero saber quando a próxima fase da história libera.
 
 **Critérios de aceite**
 
-- [ ] Definir entre: (a) liberar ao vencer o Fácil ou (b) liberar só ao completar os três modos.
-- [ ] A regra escolhida precisa de teste automatizado no repositório de progresso.
-- [ ] Enquanto não decidida, a implementação usa a opção (b) e a decisão fica registrada em `docs/decisoes.md`.
-
-> **Decisão pendente nº 1.** Pergunta única: a fase seguinte libera ao vencer o Fácil ou só depois dos três modos?
+- [x] A fase seguinte só abre depois de o jogador vencer os três modos da fase atual (decisão D16).
+- [x] A regra tem teste automatizado no domínio (`RegraDesbloqueio`) e nos testes HTTP.
+- [x] A fase 0 é exceção: libera os três modos e não é pré-requisito da fase 1.
+- [x] A fase 1 está sempre aberta para quem ainda não tem progresso.
+- [x] A decisão está registrada em `docs/decisoes.md` (D16).
 
 ### RF-12 — Progresso persistido
 
@@ -209,12 +211,12 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] Existe no máximo um registro de progresso por `(usuario_id, fase_numero, modo)`.
-- [ ] O registro guarda `concluido_em` e `tentativas_usadas`.
-- [ ] `tentativas_usadas` guarda o melhor resultado (menor número), não o último.
-- [ ] Rejogar um modo concluído pode melhorar o número, nunca piorar.
-- [ ] Progresso sobrevive a reinício do servidor.
-- [ ] Visitante sem conta não grava progresso.
+- [x] Existe no máximo um registro de progresso por `(usuario_id, fase_numero, modo)`.
+- [x] O registro guarda `concluido_em` e `tentativas_usadas`.
+- [x] `tentativas_usadas` guarda o melhor resultado (menor número), não o último.
+- [x] Rejogar um modo concluído pode melhorar o número, nunca piorar.
+- [x] Progresso sobrevive a reinício do servidor.
+- [x] Visitante sem conta não grava progresso.
 
 ### RF-13 — Conteúdo das fases
 
@@ -236,10 +238,12 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 **Critérios de aceite**
 
-- [ ] A fase 0 ensina verde, amarelo, cinza e a regra de letras repetidas.
-- [ ] A fase 0 libera Fácil, Médio e Difícil de imediato.
-- [ ] Concluir a fase 0 não é pré-requisito para a fase 1 (mas é o caminho recomendado).
-- [ ] O texto do tutorial usa o caderno de campo da detetive, sem quebrar o tom da história.
+- [x] A fase 0 ensina verde, amarelo, cinza e a regra de letras repetidas.
+- [x] A fase 0 libera Fácil, Médio e Difícil de imediato.
+- [x] Concluir a fase 0 não é pré-requisito para a fase 1 (mas é o caminho recomendado).
+- [x] O texto do tutorial usa o caderno de campo da detetive, sem quebrar o tom da história.
+
+> O tutorial provisório usa VERDE, TROCA, CINZA e DUPLA, todas no dicionário; a etapa 9 revisa o texto final.
 
 ### RF-15 — Estatísticas (pendente)
 
@@ -280,6 +284,7 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 | RN-10 | Senha só existe como hash BCrypt; nunca é registrada em log nem devolvida em resposta. |
 | RN-11 | Vitória no modo N libera o modo N+1 da mesma fase, exceto na fase 0, que já nasce com os três liberados. |
 | RN-12 | O progresso guarda o melhor número de tentativas por modo, não o último. |
+| RN-13 | A fase N+1 só libera depois dos três modos da fase N; a fase 0 não é pré-requisito da fase 1 (D16). |
 
 ---
 
@@ -305,12 +310,11 @@ Não há administrador no MVP: o conteúdo é versionado em SQL.
 
 | # | Decisão | Bloqueia | Requisito afetado |
 |---|---|---|---|
-| 1 | Avanço de fase: Fácil basta ou precisa dos 3 modos? | Etapa 8 | RF-04, RF-11 |
 | 2 | Onde publicar (local, caseiro, nuvem)? | Etapa 11 | RNF-04, RNF-10 |
 | 3 | Identidade visual (paleta, tipografia, clima noir) | Etapa 10 | RF-16 |
 | 4 | Quais estatísticas exibir | Etapa 10 | RF-15 |
 
-**Resolvida:** origem do dicionário (era a pendência nº 2) — lista do Termo, licença MIT, decisão D11 em [`decisoes.md`](decisoes.md) e detalhes em [`dicionario.md`](dicionario.md). As pendências de divisão em atos e licença do projeto estão só em `decisoes.md` porque não mudam critério de aceite.
+**Resolvidas:** avanço de fase (era a pendência nº 1) — decisão **D16**: a fase seguinte exige os três modos, com tutorial e fase 1 como exceções. Origem do dicionário (era a pendência nº 2) — lista do Termo, licença MIT, decisão D11 em [`decisoes.md`](decisoes.md) e detalhes em [`dicionario.md`](dicionario.md). As pendências de divisão em atos e licença do projeto estão só em `decisoes.md` porque não mudam critério de aceite.
 
 ---
 
@@ -466,3 +470,24 @@ Uma etapa só fecha quando:
 - [x] O commit `feat:` da etapa está no GitHub.
 
 **Dívidas assumidas:** o progresso por usuário/fase/modo e o mapa de fases entram na etapa 8; as partidas em andamento continuam na sessão e o logout as descarta; a página `/conta` ainda é simples e ganha os dados de progresso na etapa 8.
+
+---
+
+## 17. Critérios de aceite da etapa 8 — Mapa, narrativa e desbloqueio
+
+- [x] `GET /mapa` lista as 101 fases (0–100) agrupadas em Tutorial + quatro atos de 25, com número, título e estado dos três modos.
+- [x] O mapa calcula bloqueado/liberado/concluído no servidor e mostra o melhor número de tentativas de cada modo concluído.
+- [x] A fase 0 (tutorial) libera Fácil, Médio e Difícil desde a primeira visita; concluí-la não é pré-requisito da fase 1.
+- [x] A fase 1 está sempre aberta e começa só com o Fácil.
+- [x] Vitória no Fácil libera o Médio; vitória no Médio libera o Difícil; modo concluído continua jogável.
+- [x] A fase seguinte só abre depois dos três modos da anterior (D16), com teste de domínio e de HTTP.
+- [x] `GET /fase/{numero}/{modo}` bloqueado devolve **403** com página explicando o pré-requisito e o link do modo/fase que falta.
+- [x] `POST /partida/chute` para modo bloqueado devolve **403**, mesmo com partida aberta na sessão.
+- [x] A vitória grava `progresso` (usuário, fase, modo, melhor tentativa) para jogador logado e sobrevive a logout e reinício do servidor.
+- [x] Visitante vê o próprio progresso na sessão, que não vira progresso da conta ao entrar (RF-12).
+- [x] `/conta` e `/mapa` mostram quantos dos 303 modos foram concluídos.
+- [x] O `main` lê o conteúdo das fases do PostgreSQL; a migration `V2` semeia tutorial e fase 1 enquanto as 100 fases chegam na etapa 9.
+- [x] `mvn test` passa com **157 testes** (131 anteriores + 26 novos), 20 classes.
+- [x] O commit `feat:` da etapa está no GitHub.
+
+**Dívidas assumidas:** só o tutorial e a fase 1 têm narrativa e pistas; as outras 99 fases aparecem no mapa como "em breve" até a etapa 9. O conteúdo ainda é lido por `CatalogoFasesDoBanco` com cabeçalhos provisórios de `FasesDemo`. As partidas em andamento continuam na sessão (reiniciar perde o jogo). Identidade visual e estatísticas ficam para a etapa 10; publicação e licença, para a etapa 11.
